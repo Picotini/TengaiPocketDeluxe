@@ -30,7 +30,7 @@ This fork aims to bring to this core quality of life improvements, especially wh
 
 ## To do
 
-- implement new useful DIP switches
+- implement new useful features
 
 ## Installing
 
