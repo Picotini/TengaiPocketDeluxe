@@ -1,7 +1,7 @@
-# TengaiPoketto Deluxe
+# TengaiPocket Deluxe
 
 <p align="center">
-  <img src="docs/platform_521x165.png" alt="TengaiPoketto - Psikyo 68k openFPGA Core" width="521">
+  <img src="docs/platform_521x165.png" alt="TengaiPocket Deluxe - Psikyo 68k openFPGA Core" width="521">
 </p>
 
 Based on the [`Psikyo 68k openFPGA core by DanimanX v1.0.1`](https://github.com/DanimanX/TengaiPoketto), port of the **Psikyo 68k arcade system** (1993–1996) for the **Analogue Pocket**, based on [`ppriest/Arcade-Psikyo_MiSTer`](https://github.com/ppriest/Arcade-Psikyo_MiSTer). 
@@ -34,7 +34,7 @@ This fork aims to bring to this core quality of life improvements, especially wh
 
 ## Installing
 
-1. Build the package with `python3 tools/package_pocket.py`, then extract `release/TengaiPokettoDeluxe_Pocket_v1.0.1.zip` to the root of the SD card.
+1. Build the package with `python3 tools/package_pocket.py`, then extract `release/TengaiPocketDeluxe_v1.0.1.zip` to the root of the SD card.
 2. Build the `.rom` files (below) and copy them to `Assets/psikyo/common/`.
 
 ## Building ROMs
