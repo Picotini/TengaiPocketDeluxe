@@ -343,7 +343,7 @@ module psikyo_top #(
 		if (z80_cen_acc >= 10'd945 - 10'd44) z80_cen_acc <= z80_cen_acc + 10'd44 - 10'd945;
 		else                                   z80_cen_acc <= z80_cen_acc + 10'd44;
 	end
-	assign z80_cen = (z80_cen_acc >= 10'd945 - 10'd44);
+	assign z80_cen = (z80_cen_acc >= 10'd945 - 10'd44) & ~pause;
 
 	sound_cpu u_sound (
 		.clk(clk), .reset(core_reset), .board_gunbird(board_gunbird), .board_sh404(board_sh404),
@@ -371,7 +371,7 @@ module psikyo_top #(
 		if (ym_cen_acc >= 10'd945 - 10'd88) ym_cen_acc <= ym_cen_acc + 10'd88 - 10'd945;
 		else                                  ym_cen_acc <= ym_cen_acc + 10'd88;
 	end
-	assign ym_cen = (ym_cen_acc >= 10'd945 - 10'd88);
+	assign ym_cen = (ym_cen_acc >= 10'd945 - 10'd88) & ~pause;
 
 	// ---- YM2610 ADPCM-A sample fetch ----
 	// jt10 pulls adpcma_roe_n low when it wants the byte at adpcma_addr. The
