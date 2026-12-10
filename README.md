@@ -1,7 +1,7 @@
 # TengaiPoketto Deluxe
 
 <p align="center">
-  <img src="banner.png" alt="TengaiPoketto - Psikyo 68k openFPGA Core" width="700">
+  <img src="docs/platform_521x165.png" alt="TengaiPoketto - Psikyo 68k openFPGA Core" width="521">
 </p>
 
 Based on the [`Psikyo 68k openFPGA core by DanimanX v1.0.1`](https://github.com/DanimanX/TengaiPoketto), port of the **Psikyo 68k arcade system** (1993–1996) for the **Analogue Pocket**, based on [`ppriest/Arcade-Psikyo_MiSTer`](https://github.com/ppriest/Arcade-Psikyo_MiSTer). 
