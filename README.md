@@ -1,4 +1,4 @@
-# TengaiPoketto - Quality of Life Improvements Mod
+# TengaiPoketto Deluxe
 
 <p align="center">
   <img src="banner.png" alt="TengaiPoketto - Psikyo 68k openFPGA Core" width="700">
@@ -34,7 +34,7 @@ This fork aims to bring to this core quality of life improvements, especially wh
 
 ## Installing
 
-1. Build the package with `python3 tools/package_pocket.py`, then extract `release/TengaiPoketto_QOLIM_Pocket_v1.0.1.zip` to the root of the SD card.
+1. Build the package with `python3 tools/package_pocket.py`, then extract `release/TengaiPokettoDeluxe_Pocket_v1.0.1.zip` to the root of the SD card.
 2. Build the `.rom` files (below) and copy them to `Assets/psikyo/common/`.
 
 ## Building ROMs
