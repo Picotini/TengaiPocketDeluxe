@@ -17,7 +17,7 @@ import struct
 from PIL import Image, ImageOps
 
 # name: (width, height, stored rotated 90 degrees counter-clockwise)
-SIZES = {'banner': (521, 165, True), 'icon': (36, 36, False)}
+SIZES = {'banner': (521, 165, True), 'icon': (36, 36, True)}
 
 
 def main():
@@ -42,7 +42,7 @@ def main():
         im = canvas
     if rotate:
         im = im.rotate(90, expand=True)
-    data = b''.join(struct.pack('<H', g) for g in im.getdata())
+    data = b''.join(struct.pack('<H', 255 - g) for g in im.getdata())
     with open(a.out, 'wb') as f:
         f.write(data)
     print('wrote %s: %d x %d stored, %d bytes' % (a.out, im.width, im.height, len(data)))
