@@ -8,24 +8,29 @@ Based on the [`Psikyo 68k openFPGA core by DanimanX v1.0.1`](https://github.com/
 
 ## Description
 
-This fork aims to bring to this core quality of life improvements, especially for shmups :
-- clean inputs : control menu doesn't bug anymore
-- autofire for Button A, with adjustable frequency via the core menu
-- changed plateform's category to "Arcade Multi" since the core launches multiple games
-- re-organised Assets folder with _alternatives\ folder for extra .json (for a clearer vision)
-- changed icon (original) and improved core description
-- changed core image to conform it with [`APF standards`](https://www.analogue.co/developer/docs/openfpga/packaging-a-core#graphical-asset-formats) (thanks to [`agg23 Image Processor`](https://github.com/agg23/Analogue-Pocket-Image-Process))
+This fork aims to bring to this core quality of life improvements, especially when playing shmups on the Analogue Pocket.
+
+**Controls :**
+- clean inputs : control menu does not bug anymore (8 inputs max as defined in [`Analogue Keycode List`](https://www.analogue.co/developer/docs/openfpga/core-definition-files/input-json)
+- autofire for Button A, with adjustable frequency via the core menu (Off / 15Hz / 20Hz / 30Hz)
 - changed default controls names and input number for Gunbird, Samurai Aces, Strikers 1945 and Tengai (B = autofire / A = bomb / R trigger = shot)
 - changed default controls name for Battle K-Road (X = Light Punch / B = Medium Punch / A = Heavy Punch / Y = Light Kick / L = Medium Kick / R = Heavy Kick)
 
+**Folders :**
+- changed plateform's category to "Arcade Multi" since the core launches multiple games
+- re-organised Assets folder with _alternatives\ folder for extra .json (for a clearer vision)
+
+**Appearance :**
+- changed icon (original) and improved core description
+- changed core image to conform it with [`APF standards`](https://www.analogue.co/developer/docs/openfpga/packaging-a-core#graphical-asset-formats) (thanks to [`agg23 Image Processor`](https://github.com/agg23/Analogue-Pocket-Image-Process))
+
+**Display :**
+- added a TATE Pixel Aspect menu entry for vertical games in TATE Off mode: 4:3 (original), 6:5 (larger), 8:7 (larger+) for a larger aspect ratio in rotated games
+- pause game when entering menu
+
 ## To do
 
-- implement a corrected aspect ratio option for vertical games
 - implement new useful DIP switches
-
-Based on DanimanX work, the core stands purposely next to it without replacing it. In your Psikyo 68k core menu, just choose "Change Core" to test it. The vast majority of the files are reused from DanimanX's core to avoid your SD-card file inflation.
-
-Coded with Claude.ai, I'm no dev at all ! Shout-out to DanimanX, Paul Priest, Tobias Gubener, Daniel Wallner, Jose Tejada and Sorgelig for their awesome work !
 
 ## Installing
 
@@ -39,6 +44,8 @@ python3 tools/build_rom.py --all upstream/Arcade-Psikyo_MiSTer/releases /path/to
 ```
 
 ## License & Credits
+
+Coded with Claude.ai Sonnet 5.5. Shout-out to DanimanX, Paul Priest, Tobias Gubener, Daniel Wallner, Jose Tejada and Sorgelig for their awesome work !
 
 - Original port developed by **DanimanX**.
 - Original Psikyo MiSTer core by **Paul Priest** ([Arcade-Psikyo_MiSTer](https://github.com/ppriest/Arcade-Psikyo_MiSTer)), vendored under `upstream/`.
