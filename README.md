@@ -22,7 +22,7 @@ This fork aims to bring to this core quality of life improvements, especially wh
 
 **Appearance :**
 - changed icon (original) and improved core description
-- changed core image to conform it with [`APF standards`](https://www.analogue.co/developer/docs/openfpga/packaging-a-core#graphical-asset-formats) (thanks to [`agg23 Image Processor`](https://github.com/agg23/Analogue-Pocket-Image-Process))
+- resolved negative core image by conforming it to [`Analogue Pocket standards`](https://www.analogue.co/developer/docs/openfpga/packaging-a-core#graphical-asset-formats) (thanks to [`agg23 Image Processor`](https://github.com/agg23/Analogue-Pocket-Image-Process))
 
 **Display :**
 - added a TATE Pixel Aspect menu entry for vertical games in TATE Off mode: 4:3 (original), 6:5 (larger), 8:7 (larger+) for a larger aspect ratio in rotated games
