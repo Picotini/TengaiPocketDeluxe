@@ -25,7 +25,7 @@ This fork aims to bring to this core quality of life improvements, especially wh
 - resolved negative core image by conforming it to [`Analogue Pocket standards`](https://www.analogue.co/developer/docs/openfpga/packaging-a-core#graphical-asset-formats) (thanks to [`agg23 Image Processor`](https://github.com/agg23/Analogue-Pocket-Image-Process))
 
 **Display :**
-- added a TATE Pixel Aspect menu entry for vertical games in TATE Off mode: 4:3 (original), 6:5 (larger), 8:7 (larger+) for a larger aspect ratio in rotated games
+- added a TATE Pixel Aspect menu entry for vertical games in TATE Off mode: 4:3 (original), 6:5 (larger), 8:7 (larger+)
 - pause game when entering menu, and pause music too
 
 ## To do
