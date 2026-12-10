@@ -402,8 +402,8 @@ module psikyo_pocket_top (
 	end
 
 	wire [1:0] sh = audio_vol;   // 0: 1x, 1: 2x, 2: 4x
-	wire signed [17:0] wl = 18'($signed(snd_left))  <<< sh;
-	wire signed [17:0] wr = 18'($signed(snd_right)) <<< sh;
+	wire signed [17:0] wl = pause ? 18'sd0 : (18'($signed(snd_left))  <<< sh);
+	wire signed [17:0] wr = pause ? 18'sd0 : (18'($signed(snd_right)) <<< sh);
 	reg  signed [15:0] out_l = 16'sd0, out_r = 16'sd0;
 	always @(posedge clk_sys) if (aud_stb) begin
 		out_l <= (wl > 18'sd32767) ? 16'sd32767 : (wl < -18'sd32768) ? -16'sd32768 : wl[15:0];
