@@ -26,7 +26,7 @@ def main():
     rbf = os.path.join(here, a.rbf)
     if not os.path.isfile(rbf):
         sys.exit(f"error: {rbf} not found (compile src/fpga/pocket_tengai.qpf first)")
-    core_json = os.path.join(here, "qolim", "core.json")
+    core_json = os.path.join(here, "deluxe", "core.json")
     version = json.load(open(core_json))["core"]["metadata"]["version"]
 
     out = os.path.join(here, a.out)
@@ -38,11 +38,11 @@ def main():
     # The mod reuses DanimanX's JSON files; only the files in qolim/ replace them.
     for parent in (os.path.join(sd, "Cores"), os.path.join(sd, "Assets", "psikyo")):
         os.rename(os.path.join(parent, BASE), os.path.join(parent, CORE))
-    shutil.copytree(os.path.join(here, "qolim"), os.path.join(sd, "Cores", CORE),
+    shutil.copytree(os.path.join(here, "deluxe"), os.path.join(sd, "Cores", CORE),
                     dirs_exist_ok=True)
 
     # Battle K-Road gets its own Controls menu, without the shmup labels.
-    cfg = json.load(open(os.path.join(here, "qolim", "input.json")))
+    cfg = json.load(open(os.path.join(here, "deluxe", "input.json")))
     names = {
         4: "Light Punch",   # Y
         5: "Medium Punch",   # B
