@@ -284,7 +284,7 @@ module psikyo_pocket_top (
 	// Vertical games use scaler slot 1 (rotation 270, 4:3) in Normal mode,
 	// slot 2 (rotation 180) in TATE CW, or slot 0 (rotation 0) in TATE CCW.
 	// Normal mode honours the Pixel Aspect menu entry: slot 3 = 6:5, slot 4 = 8:7
-	// (rotation 270, wider picture; qolim/video.json).
+	// (rotation 270, wider picture; deluxe/video.json).
 	// Horizontal games always use slot 0 (rotation 0).
 	wire [2:0] normal_slot = (pix_aspect == 2'd1) ? 3'd3 :
 	                         (pix_aspect == 2'd2) ? 3'd4 :
