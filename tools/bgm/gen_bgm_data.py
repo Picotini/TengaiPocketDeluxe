@@ -12,8 +12,8 @@ Output : src/fpga/pocket_rtl/bgm_data.sv  (commit it: the Quartus build does not
 
 The generated module holds four small ROMs (all registered, 1 clk read latency):
   command lookup  {game, cmd}            -> track index (0 = not a music command)
-  text            {track, line, char}    -> ASCII (line 0 = title, line 1 = artist)
-  block width     track                  -> characters per overlay block
+  text            {track, line, char}    -> ASCII (line 0 / line 1 = title text)
+  block size      track                  -> characters per overlay block, one/two lines
   font            {ascii, row}           -> 8 pixels, bit 0 = leftmost; 0x7F = note icon
 """
 import json
@@ -26,8 +26,8 @@ sys.path.insert(0, here)
 from font8x8_basic import FONT8X8_BASIC  # noqa: E402
 
 OUT = os.path.join(root, 'src', 'fpga', 'pocket_rtl', 'bgm_data.sv')
-MAX_CHARS = 23          # 224 px - 2 px margin - 4 prefix chars (icon + " : ") = 23 chars
-PREFIX_CHARS = 4
+MAX_CHARS = 25          # per line: 224 px - 3 px (margin + outline) - 2 prefix chars (icon + space) = 25 chars
+PREFIX_CHARS = 2
 TEXT_FIELD = 32         # characters per text line in the ROM (addressed by 5 bits)
 ICON_CODE = 0x7F
 
@@ -58,11 +58,15 @@ def build():
             assert 0 <= cmd <= 0xFF
             assert (gid, cmd) not in seen, f'duplicate command {gid}:{cmd:#x}'
             seen.add((gid, cmd))
-            for k in ('title', 'artist'):
-                s = t[k]
-                assert len(s) <= MAX_CHARS, f'{k} too long ({len(s)}>{MAX_CHARS}): {s}'
-                assert all(0x20 <= ord(c) <= 0x7E for c in s), f'non printable ASCII in {s!r}'
-            tracks.append((gid, cmd, t['title'], t['artist']))
+            lines = t['title'].split('\n')
+            assert 1 <= len(lines) <= 2, f'title has more than 2 lines: {t["title"]!r}'
+            for ln in lines:
+                assert 1 <= len(ln) <= MAX_CHARS, (
+                    f'title line too long ({len(ln)}>{MAX_CHARS}); split it with \\n: {ln!r}')
+                assert all(0x20 <= ord(c) <= 0x7E for c in ln), f'non printable ASCII in {ln!r}'
+            artist = t.get('artist', '')
+            assert all(0x20 <= ord(c) <= 0x7E for c in artist), f'non printable ASCII in {artist!r}'
+            tracks.append((gid, cmd, lines, artist))
     n = len(tracks)
     assert n <= 63, 'at most 63 tracks (6-bit index, 0 = none)'
 
@@ -85,14 +89,15 @@ def build():
     w('\tinput  wire [2:0]  game,')
     w('\tinput  wire [7:0]  cmd,')
     w('\toutput reg  [5:0]  trk,')
-    w('\t// text: line 0 = title, line 1 = artist, 32 chars each, space padded')
+    w('\t// text: title line 0 / line 1, 32 chars each, space padded (the artist is not displayed)')
     w('\tinput  wire [5:0]  t_trk,')
     w('\tinput  wire        t_line,')
     w('\tinput  wire [4:0]  t_ch,')
     w('\toutput reg  [6:0]  t_char,')
-    w('\t// overlay block width in characters (prefix + longest line)')
+    w('\t// overlay block size: width in characters (prefix + longest line), 1 = two lines')
     w('\tinput  wire [5:0]  w_trk,')
     w('\toutput reg  [5:0]  w_chars,')
+    w('\toutput reg         w_two,')
     w('\t// font: bit 0 = leftmost pixel')
     w('\tinput  wire [6:0]  f_code,')
     w('\tinput  wire [2:0]  f_row,')
@@ -104,18 +109,18 @@ def build():
     w('\t// ---- command lookup ----')
     w('\talways @(posedge clk) begin')
     w('\t\tcase ({game, cmd})')
-    for i, (gid, cmd, title, artist) in enumerate(tracks, 1):
-        w(f"\t\t\t{{3'd{gid}, 8'h{cmd:02X}}}: trk <= 6'd{i};   // {title}")
+    for i, (gid, cmd, lines, artist) in enumerate(tracks, 1):
+        w(f"\t\t\t{{3'd{gid}, 8'h{cmd:02X}}}: trk <= 6'd{i};   // {' / '.join(lines)}")
     w("\t\t\tdefault: trk <= 6'd0;")
     w('\t\tendcase')
     w('\tend')
     w('')
-    w('\t// ---- block width ----')
+    w('\t// ---- block size ----')
     w('\talways @(posedge clk) begin')
     w('\t\tcase (w_trk)')
-    for i, (gid, cmd, title, artist) in enumerate(tracks, 1):
-        w(f"\t\t\t6'd{i}: w_chars <= 6'd{PREFIX_CHARS + max(len(title), len(artist))};")
-    w("\t\t\tdefault: w_chars <= 6'd0;")
+    for i, (gid, cmd, lines, artist) in enumerate(tracks, 1):
+        w(f"\t\t\t6'd{i}: begin w_chars <= 6'd{PREFIX_CHARS + max(len(l) for l in lines)}; w_two <= 1'b{1 if len(lines) == 2 else 0}; end")
+    w("\t\t\tdefault: begin w_chars <= 6'd0; w_two <= 1'b0; end")
     w('\t\tendcase')
     w('\tend')
     w('')
@@ -128,8 +133,8 @@ def build():
     w('\tinteger ti;')
     w('\tinitial begin')
     w("\t\tfor (ti = 0; ti < TEXT_DEPTH; ti = ti + 1) text_mem[ti] = 7'h20;")
-    for i, (gid, cmd, title, artist) in enumerate(tracks, 1):
-        for line, s in ((0, title), (1, artist)):
+    for i, (gid, cmd, lines, artist) in enumerate(tracks, 1):
+        for line, s in enumerate(lines):
             for c, ch in enumerate(s):
                 if ch != ' ':
                     a = (i << 6) | (line << 5) | c

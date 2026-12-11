@@ -295,17 +295,21 @@ module psikyo_pocket_top (
 	                                               normal_slot;
 
 	// ---- "Display BGM Title": music name overlay (bgm_overlay.sv) ----
-	// Games with a title table (bgm_data.sv, generated from tools/bgm/bgm_titles.json):
-	//   1 = Strikers 1945 (board flags 0x0D protected sets, 0x05 unprotected sets)
-	wire       is_s1945 = vertical && (mod_board == 8'h0D || mod_board == 8'h05);
-	wire [2:0] bgm_game = is_s1945 ? 3'd1 : 3'd0;
-	wire       bgm_box, bgm_ink;
+	// Games with a title table (bgm_data.sv, generated from tools/bgm/bgm_titles.json),
+	// recognised by their board flags (mod_board) from the .rom header:
+	//   1 = Strikers 1945   (0x0D protected sets, 0x05 unprotected sets)
+	//   2 = Samurai Aces / Sengoku Ace (0x02)
+	wire       is_s1945   = vertical && (mod_board == 8'h0D || mod_board == 8'h05);
+	wire       is_samurai = vertical && (mod_board == 8'h02);
+	wire [2:0] bgm_game   = is_s1945 ? 3'd1 : is_samurai ? 3'd2 : 3'd0;
+	wire       bgm_fill, bgm_edge;
+	wire [7:0] bgm_gray;
 	bgm_overlay #(.VERT_ORIENT(0)) u_bgm (
-		.clk(clk_sys), .reset(reset), .pause(pause), .enable(bgm_title_en),
+		.clk(clk_sys), .ce_pix(ce_pix), .reset(reset), .pause(pause), .enable(bgm_title_en),
 		.game(bgm_game), .vertical(vertical),
 		.cmd_wr(bgm_cmd_wr), .cmd(bgm_cmd),
 		.x(hcnt), .y(vcnt), .vblank(vblank),
-		.ovl_box(bgm_box), .ovl_ink(bgm_ink)
+		.ovl_fill(bgm_fill), .ovl_edge(bgm_edge), .ovl_gray(bgm_gray)
 	);
 
 	reg [23:0] vid_rgb = 24'd0;
@@ -366,12 +370,12 @@ module psikyo_pocket_top (
 	wire [2:0]  dbg_trip = dbg_pixel[23 - 3*hcnt[5:3] -: 3];
 	wire [23:0] dbg_bits = {{8{dbg_trip[2]}}, {8{dbg_trip[1]}}, {8{dbg_trip[0]}}};
 
-	// game pixel, with the BGM title block drawn over it: picture dimmed to 25 %
-	// under the block, glyph pixels white
+	// game pixel, with the BGM title drawn over it: glyphs in a vertical grey
+	// gradient, 1 px black outline, no background
 	wire [23:0] game_rgb = {rgb[14:10], rgb[14:12], rgb[9:5], rgb[9:7], rgb[4:0], rgb[4:2]};
-	wire [23:0] bgm_rgb  = bgm_ink ? 24'hFFFFFF :
-	                       bgm_box ? {2'b00, game_rgb[23:18], 2'b00, game_rgb[15:10], 2'b00, game_rgb[7:2]} :
-	                                 game_rgb;
+	wire [23:0] bgm_rgb  = bgm_fill ? {bgm_gray, bgm_gray, bgm_gray} :
+	                       bgm_edge ? 24'h000000 :
+	                                  game_rgb;
 
 	always @(posedge clk_sys) if (ce_pix) begin
 		hsync_d <= hsync;
