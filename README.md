@@ -37,9 +37,9 @@ This fork aims to bring to this core quality of life improvements, especially wh
 - implement pink bullets cheat
 - implement hitbox cheat
 - re-organise Pocket Menu for more clarity
-- clean icon compilation
-- remove unnecessary files (banner.png, platform.bin & icon.bin...)
-- make a variable of the version for compilation
+- clean icon implementation compilation (x2 operations ?)
+- remove unnecessary files from git (banner.png, platform.bin & icon.bin...)
+- make a variable of the version for compilation naming
 - implement other useful features
 
 ## Installing
