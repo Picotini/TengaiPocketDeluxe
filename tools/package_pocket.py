@@ -13,7 +13,7 @@ them to Assets/psikyo/common/.
 import argparse, json, os, shutil, sys, zipfile
 
 BASE = "danimanx.TengaiPoketto"       # original core, left untouched
-CORE = "Picotini.TengaiPokettoQOLIM"  # mod, installed next to it
+CORE = "Picotini.TengaiPocketDeluxe"  # mod, installed next to it
 REV = bytes(int(f"{b:08b}"[::-1], 2) for b in range(256))
 
 def main():
@@ -76,9 +76,9 @@ def main():
     open(os.path.join(common, "README.txt"), "w").write(
         "Put the game .rom files here (tengai.rom, s1945.rom, gunbird.rom, ...).\n"
         "Build them from your MAME zips with:\n"
-        "  python3 tools/build_rom.py --all upstream/Arcade-Psikyo_MiSTer/releases <zips> <out>\n")
+        "python3 tools/build_rom.py --all upstream/Arcade-Psikyo_MiSTer/releases <zips> <out>\n")
 
-    zpath = os.path.join(out, f"TengaiPokettoQOLIM_Pocket_v{version}.zip")
+    zpath = os.path.join(out, f"TengaiPocketDeluxe_v{version}.zip")
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
         for root, _, files in os.walk(sd):
             for f in sorted(files):
