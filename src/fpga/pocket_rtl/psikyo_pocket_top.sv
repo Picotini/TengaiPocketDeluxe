@@ -96,6 +96,7 @@ module psikyo_pocket_top (
 	wire [1:0]  audio_vol;
 	wire [1:0]  tate_mode;
 	wire [1:0]  pix_aspect;
+	wire        bgm_title_en;
 	wire [1:0]  sdram_cap_sel;
 	wire        dbg_overlay, dbg_rearm;
 	wire [1:0]  dbg_src;
@@ -117,6 +118,7 @@ module psikyo_pocket_top (
 		.clk_sys(clk_sys), .pll_locked(pll_locked),
 		.joystick_0(joystick_0), .joystick_1(joystick_1),
 		.core_reset_btn(core_reset_btn), .audio_vol(audio_vol), .tate_mode(tate_mode), .pix_aspect(pix_aspect),
+		.bgm_title_en(bgm_title_en),
 		.sdram_cap_sel(sdram_cap_sel),
 		.dbg_overlay(dbg_overlay), .dbg_src(dbg_src), .dbg_rearm(dbg_rearm),
 		.board_flags(mod_board), .vertical(vertical), .dip_sw(dip_rom), .dip_eff(dip_sw),
@@ -144,6 +146,8 @@ module psikyo_pocket_top (
 	// 3. Inputs (verbatim layout from Psikyo.sv)
 	// ---------------------------------------------------------------------
 	wire nmi_pending;
+	wire        bgm_cmd_wr;
+	wire [7:0]  bgm_cmd;
 	wire [8:0] hcnt, vcnt;
 	wire hblank, vblank, hsync, vsync;
 	wire [14:0] rgb;
@@ -227,6 +231,7 @@ module psikyo_pocket_top (
 		.chk_wsum(chk_wsum), .chk_rsum(chk_rsum), .chk_words(chk_words),
 
 		.nmi_pending(nmi_pending),
+		.bgm_cmd_wr(bgm_cmd_wr), .bgm_cmd(bgm_cmd),
 		.snd_left(snd_left), .snd_right(snd_right),
 		.hcnt(hcnt), .vcnt(vcnt), .hblank(hblank), .vblank(vblank),
 		.hsync(hsync), .vsync(vsync), .rgb(rgb),
@@ -288,6 +293,21 @@ module psikyo_pocket_top (
 	                         (tate_mode == 2'd1) ? 3'd2 :
 	                         (tate_mode == 2'd2) ? 3'd0 :
 	                                               normal_slot;
+
+	// ---- "Display BGM Title": music name overlay (bgm_overlay.sv) ----
+	// Games with a title table (bgm_data.sv, generated from tools/bgm/bgm_titles.json):
+	//   1 = Strikers 1945 (board flags 0x0D protected sets, 0x05 unprotected sets)
+	wire       is_s1945 = vertical && (mod_board == 8'h0D || mod_board == 8'h05);
+	wire [2:0] bgm_game = is_s1945 ? 3'd1 : 3'd0;
+	wire       bgm_box, bgm_ink;
+	bgm_overlay #(.VERT_ORIENT(0)) u_bgm (
+		.clk(clk_sys), .reset(reset), .pause(pause), .enable(bgm_title_en),
+		.game(bgm_game), .vertical(vertical),
+		.cmd_wr(bgm_cmd_wr), .cmd(bgm_cmd),
+		.x(hcnt), .y(vcnt), .vblank(vblank),
+		.ovl_box(bgm_box), .ovl_ink(bgm_ink)
+	);
+
 	reg [23:0] vid_rgb = 24'd0;
 	reg        vid_de = 1'b0, vid_hs = 1'b0, vid_vs = 1'b0;
 	reg        hsync_d = 1'b0, vsync_d = 1'b0;
@@ -346,6 +366,13 @@ module psikyo_pocket_top (
 	wire [2:0]  dbg_trip = dbg_pixel[23 - 3*hcnt[5:3] -: 3];
 	wire [23:0] dbg_bits = {{8{dbg_trip[2]}}, {8{dbg_trip[1]}}, {8{dbg_trip[0]}}};
 
+	// game pixel, with the BGM title block drawn over it: picture dimmed to 25 %
+	// under the block, glyph pixels white
+	wire [23:0] game_rgb = {rgb[14:10], rgb[14:12], rgb[9:5], rgb[9:7], rgb[4:0], rgb[4:2]};
+	wire [23:0] bgm_rgb  = bgm_ink ? 24'hFFFFFF :
+	                       bgm_box ? {2'b00, game_rgb[23:18], 2'b00, game_rgb[15:10], 2'b00, game_rgb[7:2]} :
+	                                 game_rgb;
+
 	always @(posedge clk_sys) if (ce_pix) begin
 		hsync_d <= hsync;
 		vsync_d <= vsync;
@@ -377,7 +404,7 @@ module psikyo_pocket_top (
 		else if (overlay_on)
 			vid_rgb <= ovl_rgb;
 		else if (~hblank & ~vblank)
-			vid_rgb <= {rgb[14:10], rgb[14:12], rgb[9:5], rgb[9:7], rgb[4:0], rgb[4:2]};
+			vid_rgb <= bgm_rgb;
 		else
 			vid_rgb <= {8'd0, scaler_slot, 10'd0, 3'd0};   // APF endline: [23:13]=slot, [12:3]=0, [2:0]=0 (Set Scaler Slot)
 	end

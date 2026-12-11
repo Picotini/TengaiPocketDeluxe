@@ -48,6 +48,7 @@ module tb_pk_io;
 	wire        core_reset_btn;
 	wire [1:0]  audio_vol;
 	wire [1:0]  tate_mode;
+	wire        bgm_title_en;
 	wire [7:0]  board_flags;
 	wire        vertical;
 	wire [63:0] dip_sw, dip_eff;
@@ -76,6 +77,7 @@ module tb_pk_io;
 		.core_reset_btn(core_reset_btn),
 		.audio_vol(audio_vol),
 		.tate_mode(tate_mode),
+		.bgm_title_en(bgm_title_en),
 		.board_flags(board_flags),
 		.vertical(vertical),
 		.dip_sw(dip_sw),
@@ -410,6 +412,24 @@ module tb_pk_io;
 		if (joystick_0[9:4] !== 6'b000011) begin $display("FAIL: CCW L1+R1 got %b", joystick_0[9:4]); errors = errors + 1; end
 
 		if (errors == 0) $display("PASS: TATE mode CW/CCW D-Pad and L/R trigger remapping");
+
+		// ---- (f) Display BGM Title: interact 0xF0000038, default on ----
+		if (bgm_title_en === 1'b1) $display("PASS: bgm_title_en default == 1");
+		else begin $display("FAIL: bgm_title_en default == %b", bgm_title_en); errors = errors + 1; end
+		@(negedge clk_74a);
+		bridge_addr = 32'hF000_0038; bridge_wr_data = 32'h0000_0000; bridge_wr = 1'b1;
+		@(negedge clk_74a);
+		bridge_wr = 1'b0;
+		repeat (6) @(posedge clk_sys);
+		if (bgm_title_en === 1'b0) $display("PASS: bgm_title_en off");
+		else begin $display("FAIL: bgm_title_en off == %b", bgm_title_en); errors = errors + 1; end
+		@(negedge clk_74a);
+		bridge_addr = 32'hF000_0038; bridge_wr_data = 32'h0000_0001; bridge_wr = 1'b1;
+		@(negedge clk_74a);
+		bridge_wr = 1'b0;
+		repeat (6) @(posedge clk_sys);
+		if (bgm_title_en === 1'b1) $display("PASS: bgm_title_en on");
+		else begin $display("FAIL: bgm_title_en on == %b", bgm_title_en); errors = errors + 1; end
 
 		if (errors == 0) $display("ALL PASS");
 		else             $display("TESTS FAILED");

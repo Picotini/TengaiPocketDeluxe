@@ -1,0 +1,27 @@
+{
+  "_comment": "BGM titles shown by the 'Display BGM Title' overlay. cmd = byte written by the 68020 to the Z80 sound latch (sound-test code). game_id must match bgm_game in src/fpga/pocket_rtl/psikyo_pocket_top.sv. Max 23 characters per title / artist (224 px wide vertical screen).",
+  "games": [
+    {
+      "game_id": 1,
+      "name": "Strikers 1945",
+      "tracks": [
+        {"cmd": "0x21", "title": "Rising Sun",              "artist": "Masaki Izutani"},
+        {"cmd": "0x22", "title": "Shadow of Reich",         "artist": "Masaki Izutani"},
+        {"cmd": "0x23", "title": "Flying Wing",             "artist": "Masaki Izutani"},
+        {"cmd": "0x24", "title": "White Hell",              "artist": "Masaki Izutani"},
+        {"cmd": "0x25", "title": "Dark Cave",               "artist": "Masaki Izutani"},
+        {"cmd": "0x26", "title": "Stratosphere Flight",     "artist": "Masaki Izutani"},
+        {"cmd": "0x27", "title": "Strange Moon",            "artist": "Masaki Izutani"},
+        {"cmd": "0x28", "title": "Decisive Battle",         "artist": "Masaki Izutani"},
+        {"cmd": "0x2A", "title": "Devil in the Steel",      "artist": "Masaki Izutani"},
+        {"cmd": "0x2B", "title": "Deadline",                "artist": "Masaki Izutani"},
+        {"cmd": "0x2C", "title": "Caught in Fire",          "artist": "Masaki Izutani"},
+        {"cmd": "0x2D", "title": "Strikers Scramble",       "artist": "Masaki Izutani"},
+        {"cmd": "0x2E", "title": "Mission Over",            "artist": "Masaki Izutani"},
+        {"cmd": "0x2F", "title": "Battle Report",           "artist": "Masaki Izutani"},
+        {"cmd": "0x30", "title": "In The Name of Strikers", "artist": "Masaki Izutani"},
+        {"cmd": "0x31", "title": "Mission Over",            "artist": "Masaki Izutani"}
+      ]
+    }
+  ]
+}

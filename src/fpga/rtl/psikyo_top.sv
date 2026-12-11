@@ -105,6 +105,11 @@ module psikyo_top #(
 	// board-specific bit layout decisions.
 	output logic         nmi_pending,
 
+	// Sound-latch writes (68020 -> Z80 command byte), tapped for the
+	// "Display BGM Title" overlay (pocket_rtl/bgm_overlay.sv)
+	output logic         bgm_cmd_wr,
+	output logic [7:0]  bgm_cmd,
+
 	// Audio, from the YM2610 (jt10) instantiated below.
 	output logic signed [15:0] snd_left,
 	output logic signed [15:0] snd_right,
@@ -209,6 +214,8 @@ module psikyo_top #(
 
 	logic [7:0]  latch_data;
 	logic         latch_write;
+	assign bgm_cmd_wr = latch_write;
+	assign bgm_cmd    = latch_data;
 
 	logic         audiocpu_rom_req_raw;
 	logic [16:0] audiocpu_rom_addr_raw;
