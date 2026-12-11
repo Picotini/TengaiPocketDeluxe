@@ -27,7 +27,7 @@ This fork aims to bring to this core quality of life improvements, especially wh
 
 **Display :**
 - added a TATE Pixel Aspect menu entry for vertical games in TATE Off mode: 4:3 (original), 6:5 (larger), 8:7 (larger+)
-- pause game when entering menu, and pause music too
+- pause game and music when entering menu
 - added an option to display the name of the music currently playing
 
 ## To do
