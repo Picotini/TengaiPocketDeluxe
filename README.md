@@ -1,4 +1,4 @@
-# TengaiPocket Deluxe
+# TengaiPocketDeluxe
 
 <p align="center">
   <img src="docs/platform_521x165.png" alt="TengaiPocket Deluxe - Psikyo 68k openFPGA Core" width="521">
@@ -27,11 +27,18 @@ This fork aims to bring to this core quality of life improvements, especially wh
 
 **Display :**
 - added a TATE Pixel Aspect menu entry for vertical games in TATE Off mode: 4:3 (original), 6:5 (larger), 8:7 (larger+)
-- pause game when entering menu, and pause music too
+- pause game and music when entering menu
+- added an option to display the name of the music currently playing
 
 ## To do
 
-- implement new useful features
+- achieve BGM playlist indexing for Tengai, Gunbird & Battle K-Road
+- implement freeplay option
+- implement movement boost cheat (x1,5 x2)
+- implement pink bullets cheat
+- implement hitbox cheat
+- reorganise Pocket Menu for more clarity
+- implement other useful features
 
 ## Installing
 

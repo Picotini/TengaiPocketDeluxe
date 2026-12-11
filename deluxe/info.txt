@@ -1,4 +1,4 @@
-TengaiPoketto Quality of Life Improvements Mod
-Author : Picotini with Claude.ai
+TengaiPocketDeluxe
+Author : Picotini with Claude.ai Sonnet 5.5
 
 Based on TengaiPoketto by DanimanX, ported from Arcade-Psikyo_MiSTer by Paul Priest. GPL-3.0
