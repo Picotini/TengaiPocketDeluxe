@@ -1,4 +1,4 @@
-# TengaiPocket Deluxe
+# TengaiPocketDeluxe
 
 <p align="center">
   <img src="docs/platform_521x165.png" alt="TengaiPocket Deluxe - Psikyo 68k openFPGA Core" width="521">
