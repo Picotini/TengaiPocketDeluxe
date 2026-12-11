@@ -13,7 +13,7 @@ them to Assets/psikyo/common/.
 import argparse, json, os, shutil, sys, zipfile
 
 BASE = "danimanx.TengaiPoketto"       # original core, left untouched
-CORE = "Picotini.TengaiPokettoQOLIM"  # mod, installed next to it
+CORE = "Picotini.TengaiPocketDeluxe"  # mod, installed next to it
 REV = bytes(int(f"{b:08b}"[::-1], 2) for b in range(256))
 
 def main():
@@ -26,7 +26,7 @@ def main():
     rbf = os.path.join(here, a.rbf)
     if not os.path.isfile(rbf):
         sys.exit(f"error: {rbf} not found (compile src/fpga/pocket_tengai.qpf first)")
-    core_json = os.path.join(here, "qolim", "core.json")
+    core_json = os.path.join(here, "deluxe", "core.json")
     version = json.load(open(core_json))["core"]["metadata"]["version"]
 
     out = os.path.join(here, a.out)
@@ -38,11 +38,11 @@ def main():
     # The mod reuses DanimanX's JSON files; only the files in qolim/ replace them.
     for parent in (os.path.join(sd, "Cores"), os.path.join(sd, "Assets", "psikyo")):
         os.rename(os.path.join(parent, BASE), os.path.join(parent, CORE))
-    shutil.copytree(os.path.join(here, "qolim"), os.path.join(sd, "Cores", CORE),
+    shutil.copytree(os.path.join(here, "deluxe"), os.path.join(sd, "Cores", CORE),
                     dirs_exist_ok=True)
 
     # Battle K-Road gets its own Controls menu, without the shmup labels.
-    cfg = json.load(open(os.path.join(here, "qolim", "input.json")))
+    cfg = json.load(open(os.path.join(here, "deluxe", "input.json")))
     names = {
         4: "Light Punch",   # Y
         5: "Medium Punch",   # B
@@ -76,9 +76,9 @@ def main():
     open(os.path.join(common, "README.txt"), "w").write(
         "Put the game .rom files here (tengai.rom, s1945.rom, gunbird.rom, ...).\n"
         "Build them from your MAME zips with:\n"
-        "  python3 tools/build_rom.py --all upstream/Arcade-Psikyo_MiSTer/releases <zips> <out>\n")
+        "python3 tools/build_rom.py --all upstream/Arcade-Psikyo_MiSTer/releases <zips> <out>\n")
 
-    zpath = os.path.join(out, f"TengaiPokettoQOLIM_Pocket_v{version}.zip")
+    zpath = os.path.join(out, f"TengaiPocketDeluxe_v{version}.zip")
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
         for root, _, files in os.walk(sd):
             for f in sorted(files):

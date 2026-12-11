@@ -1,0 +1,65 @@
+{
+  "_comment": "BGM titles shown by the 'Display BGM Title' overlay. cmd = byte written by the 68020 to the Z80 sound latch (sound-test code). game_id must match bgm_game in src/fpga/pocket_rtl/psikyo_pocket_top.sv. title = shown text, max 25 characters per line, use \\n to split on two lines. artist = optional, stored for reference only (not displayed).",
+  "games": [
+    {
+      "game_id": 1,
+      "name": "Strikers 1945",
+      "tracks": [
+        {"cmd": "0x21", "title": "Rising Sun",              "artist": "Masaki Izutani"},
+        {"cmd": "0x22", "title": "Shadow of Reich",         "artist": "Masaki Izutani"},
+        {"cmd": "0x23", "title": "Flying Wing",             "artist": "Masaki Izutani"},
+        {"cmd": "0x24", "title": "White Hell",              "artist": "Masaki Izutani"},
+        {"cmd": "0x25", "title": "Dark Cave",               "artist": "Masaki Izutani"},
+        {"cmd": "0x26", "title": "Stratosphere Flight",     "artist": "Masaki Izutani"},
+        {"cmd": "0x27", "title": "Strange Moon",            "artist": "Masaki Izutani"},
+        {"cmd": "0x28", "title": "Decisive Battle",         "artist": "Masaki Izutani"},
+        {"cmd": "0x2A", "title": "Devil in the Steel",      "artist": "Masaki Izutani"},
+        {"cmd": "0x2B", "title": "Deadline",                "artist": "Masaki Izutani"},
+        {"cmd": "0x2C", "title": "Caught in Fire",          "artist": "Masaki Izutani"},
+        {"cmd": "0x2D", "title": "Strikers Scramble",       "artist": "Masaki Izutani"},
+        {"cmd": "0x2E", "title": "Mission Over",            "artist": "Masaki Izutani"},
+        {"cmd": "0x2F", "title": "Battle Report",           "artist": "Masaki Izutani"},
+        {"cmd": "0x30", "title": "In The Name of Strikers", "artist": "Masaki Izutani"},
+        {"cmd": "0x31", "title": "Mission Over",            "artist": "Masaki Izutani"}
+      ]
+    },
+    {
+      "game_id": 2,
+      "name": "Samurai Aces / Sengoku Ace",
+      "tracks": [
+        {"cmd": "0x20", "title": "Lake Stage",                       "artist": "Kouji Murata"},
+        {"cmd": "0x21", "title": "Mountain Stage",                   "artist": "Kouji Murata"},
+        {"cmd": "0x22", "title": "Fields Stage",                     "artist": "Kouji Murata"},
+        {"cmd": "0x23", "title": "Town Stage",                       "artist": "Kouji Murata"},
+        {"cmd": "0x24", "title": "Sea of Clouds",                    "artist": "Kouji Murata"},
+        {"cmd": "0x25", "title": "Sky Castle",                       "artist": "Kouji Murata"},
+        {"cmd": "0x26", "title": "Inside Castle",                    "artist": "Kouji Murata"},
+        {"cmd": "0x27", "title": "Last Boss",                        "artist": "Kouji Murata"},
+        {"cmd": "0x28", "title": "Sky Castle 2",                     "artist": "Kouji Murata"},
+        {"cmd": "0x29", "title": "Sky Castle 3",                     "artist": "Kouji Murata"},
+        {"cmd": "0x2A", "title": "Sky Castle 4",                     "artist": "Kouji Murata"},
+        {"cmd": "0x2B", "title": "Sky Castle 5",                     "artist": "Kouji Murata"},
+        {"cmd": "0x2C", "title": "Sky Castle 6",                     "artist": "Kouji Murata"},
+        {"cmd": "0x2D", "title": "Sky Castle 7",                     "artist": "Kouji Murata"},
+        {"cmd": "0x2E", "title": "Sky Castle 8",                     "artist": "Kouji Murata"},
+        {"cmd": "0x2F", "title": "Sky Castle 9",                     "artist": "Kouji Murata"},
+        {"cmd": "0x30", "title": "Sea of Clouds 2",                  "artist": "Kouji Murata"},
+        {"cmd": "0x31", "title": "Player Select /\nName Entry",      "artist": "Kouji Murata"},
+        {"cmd": "0x32", "title": "Ending Normal",                    "artist": "Kouji Murata"},
+        {"cmd": "0x33", "title": "Ending Normal 2",                  "artist": "Kouji Murata"},
+        {"cmd": "0x34", "title": "Ending Comical",                   "artist": "Kouji Murata"},
+        {"cmd": "0x35", "title": "Ending Bad",                       "artist": "Kouji Murata"},
+        {"cmd": "0x36", "title": "Stage Clear",                      "artist": "Kouji Murata"},
+        {"cmd": "0x37", "title": "Ending",                           "artist": "Kouji Murata"},
+        {"cmd": "0x38", "title": "Ending Normal\n(Semi long ver)",   "artist": "Kouji Murata"},
+        {"cmd": "0x39", "title": "Ending Normal (Long ver)",         "artist": "Kouji Murata"},
+        {"cmd": "0x3A", "title": "Ending Comical\n(Semi long ver)",  "artist": "Kouji Murata"},
+        {"cmd": "0x3B", "title": "Last Boss 2",                      "artist": "Kouji Murata"},
+        {"cmd": "0x3C", "title": "Sea of Clouds 3",                  "artist": "Kouji Murata"},
+        {"cmd": "0x3D", "title": "Player Select /\nName Entry 2",    "artist": "Kouji Murata"},
+        {"cmd": "0x3E", "title": "Mountain Stage 2",                 "artist": "Kouji Murata"},
+        {"cmd": "0x3F", "title": "Last Boss 3",                      "artist": "Kouji Murata"}
+      ]
+    }
+  ]
+}

@@ -5,10 +5,10 @@
             "platform_ids": [
                 "psikyo"
             ],
-            "shortname": "TengaiPokettoQOLIM",
-            "description": "Quality of Life Improvements Mod of TengaiPoketto by DanimanX",
+            "shortname": "TengaiPocketDeluxe",
+            "description": "Quality of life improvements of TengaiPoketto Core by DanimanX",
             "author": "Picotini",
-            "url": "https://github.com/Picotini/TengaiPokettoQOLIM",
+            "url": "https://github.com/Picotini/TengaiPocketDeluxe",
             "version": "1.0.1",
             "date_release": "2026-12-08"
         },

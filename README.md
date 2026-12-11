@@ -28,16 +28,18 @@ This fork aims to bring to this core quality of life improvements, especially wh
 **Display :**
 - added a TATE Pixel Aspect menu entry for vertical games in TATE Off mode: 4:3 (original), 6:5 (larger), 8:7 (larger+)
 - pause game and music when entering menu
-- added an option to display the name of the music currently playing
+- added an option to display the name of the music currently playing for all games
 
 ## To do
 
-- achieve BGM playlist indexing for Tengai, Gunbird & Battle K-Road
 - implement freeplay option
 - implement movement boost cheat (x1,5 x2)
 - implement pink bullets cheat
 - implement hitbox cheat
-- reorganise Pocket Menu for more clarity
+- re-organise Pocket Menu for more clarity
+- clean icon compilation
+- remove unnecessary files (banner.png, platform.bin & icon.bin...)
+- make a variable of the version for compilation
 - implement other useful features
 
 ## Installing
