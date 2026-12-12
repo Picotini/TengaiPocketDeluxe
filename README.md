@@ -26,20 +26,21 @@ This fork aims to bring to this core quality of life improvements, especially wh
 - improved core description
 
 **Display :**
-- added a TATE Pixel Aspect menu entry for vertical games in TATE Off mode: 4:3 (original), 6:5 (larger), 8:7 (larger+)
+- added a Rotated Pixel Aspect menu entry for vertical games in Rotated Mode Off: 4:3 (original), 6:5 (larger), 8:7 (larger+)
 - pause game and music when entering menu
 - added an option to display the name of the music currently playing for all games
 
 ## To do
 
-- implement freeplay option
-- implement movement boost cheat (x1,5 x2)
-- implement pink bullets cheat
-- implement hitbox cheat
+- implement Freeplay option (special DIP for all games, all coin DIPs ON for Strikers 1945)
+- implement Movement Boost Cheat (slider x1 x1,1 x1,2 x1,3 x1,4 x1,5 x1,6 x1,7 x1,8 x1,9 x2)
+- implement Pink Bullets Cheat (radio box)
+- implement Bullets Slowdown Cheat (slider x1 x0,9 x0,8 x0,7 x0,6 x0,5 x0,4 x0,3)
+- implement Show Hitbox Cheat (radio box)
 - re-organise Pocket Menu for more clarity
 - clean icon implementation compilation (x2 operations ?)
 - remove unnecessary files from git (banner.png, platform.bin & icon.bin...)
-- make a variable of the version for compilation naming
+- inject version variable in code when compiling for automatic versionning
 - implement other useful features
 
 ## Installing
