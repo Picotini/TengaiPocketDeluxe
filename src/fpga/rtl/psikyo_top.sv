@@ -135,6 +135,7 @@ module psikyo_top #(
 	// ---- debug tracer, live-controlled from the OSD ----
 	input  logic         dbg_overlay,
 	input  logic [2:0]  dbg_render_dis,
+	input  logic [5:0]  pink_pal,      // Pink Bullets: 0 = off, n+1 = sprite palette n
 	input  logic         pause,
 
 	// hiscore work-RAM access (rtl/hiscore.v) -- see psikyo_core's ports
@@ -310,7 +311,7 @@ module psikyo_top #(
 		.latch_data(latch_data), .latch_write(latch_write),
 		.hcnt(hcnt), .vcnt(vcnt), .hblank(hblank), .vblank(vblank),
 		.hsync(hsync), .vsync(vsync), .rgb(rgb),
-		.dbg_overlay(dbg_overlay), .dbg_render_dis(dbg_render_dis), .pause(pause),
+		.dbg_overlay(dbg_overlay), .dbg_render_dis(dbg_render_dis), .pause(pause), .pink_pal(pink_pal),
 		.adpcma_req_i(adpcma_rom_req), .adpcma_valid_i(adpcma_rom_valid),
 		.adpcmb_req_i(adpcmb_rom_req), .adpcmb_valid_i(adpcmb_rom_valid),
 		.adpcma_late_i(adpcma_late), .adpcma_late_cnt_i(adpcma_late_cnt),

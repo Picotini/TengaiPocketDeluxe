@@ -43,6 +43,7 @@ module pk_io_psk #(
 	output reg  [1:0]  tate_mode = 2'd0,       // 0 = Normal, 1 = TATE CW (rot 180), 2 = TATE CCW (rot 0)
 	output reg  [1:0]  pix_aspect = 2'd0,      // Pixel Aspect (Normal mode only): 0 = 4:3, 1 = 6:5, 2 = 8:7
 	output reg         bgm_title_en = 1'b1,    // Display BGM Title (menu), default on
+	output reg  [5:0]  pink_pal = 6'd0,        // Pink Bullets (menu): 0 = off, n+1 = sprite palette n (0..31)
 	output reg  [1:0]  sdram_cap_sel = 2'd0,   // SDRAM read capture point
 	output reg         dbg_overlay = 1'b0,     // debug tracer overlay (menu)
 	output reg  [1:0]  dbg_src = 2'd0,         // tracer mode: [0] ring, [1] freeze on trigger
@@ -86,6 +87,7 @@ module pk_io_psk #(
 	reg [1:0] affreq_74    = 2'd0;   // 0 = off, 1 = 10 Hz, 2 = 15 Hz, 3 = 30 Hz
 	reg [1:0] pixasp_74    = 2'd0;   // 0 = 4:3 (original), 1 = 6:5, 2 = 8:7
 	reg       bgmt_74      = 1'b1;   // Display BGM Title: 0 = off, 1 = on
+	reg [5:0] pinkpal_74   = 6'd0;   // Pink Bullets: 0 = off, 1..32 = sprite palette 0..31
 
 	// list values arrive in either byte order (bridge_endian_little)
 	wire [7:0] wv = bridge_wr_data[7:0] | bridge_wr_data[31:24];
@@ -109,6 +111,7 @@ module pk_io_psk #(
 				INTERACT_BASE + 32'h30: affreq_74  <= wv[1:0];
 				INTERACT_BASE + 32'h34: pixasp_74  <= wv[1:0];
 				INTERACT_BASE + 32'h38: bgmt_74    <= wv[0];
+				INTERACT_BASE + 32'h3C: pinkpal_74 <= (wv[5:0] > 6'd32) ? 6'd0 : wv[5:0];
 				default: ;
 			endcase
 		end
@@ -129,6 +132,7 @@ module pk_io_psk #(
 		tate_mode <= tate_74;
 		pix_aspect <= pixasp_74;
 		bgm_title_en <= bgmt_74;
+		pink_pal <= pinkpal_74;   // quasi-static menu value
 		sdram_cap_sel <= sdcap_74;
 		dbg_overlay <= dbgovl_74;   // quasi-static; the tracer only needs a level change
 		dbg_src     <= dbgsrc_74;
