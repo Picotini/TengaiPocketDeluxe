@@ -32,14 +32,15 @@ This fork aims to bring to this core quality of life improvements, especially wh
 
 ## To do
 
-- implement freeplay option
-- implement movement boost cheat (x1,5 x2)
-- implement pink bullets cheat
-- implement hitbox cheat
+- implement Freeplay option
+- implement Movement Boost Cheat (slider x1 x1,1 x1,2 x1,3 x1,4 x1,5 x1,6 x1,7 x1,8 x1,9 x2)
+- implement Pink Bullets Cheat (radio box)
+- implement Bullets Slowdown Cheat (slider x1 x0,9 x0,8 x0,7 x0,6 x0,5 x0,4 x0,3)
+- implement Show Hitbox Cheat (radio box)
 - re-organise Pocket Menu for more clarity
 - clean icon implementation compilation (x2 operations ?)
 - remove unnecessary files from git (banner.png, platform.bin & icon.bin...)
-- make a variable of the version for compilation naming
+- inject version variable in code when compiling for automatic versionning
 - implement other useful features
 
 ## Installing
