@@ -88,6 +88,8 @@ module pk_io_psk #(
 	reg [1:0] pixasp_74    = 2'd0;   // 0 = 4:3 (original), 1 = 6:5, 2 = 8:7
 	reg       bgmt_74      = 1'b1;   // Display BGM Title: 0 = off, 1 = on
 	reg [5:0] pinkpal_74   = 6'd0;   // Pink Bullets: 0 = off, 1..32 = sprite palette 0..31
+	reg [1:0] blood_74     = 2'd0;   // Battle K-Road: 0 = default, 1 = off, 2 = on
+	reg [1:0] handi_74     = 2'd0;   // Battle K-Road: 0 = default, 1 = off, 2 = on
 
 	// list values arrive in either byte order (bridge_endian_little)
 	wire [7:0] wv = bridge_wr_data[7:0] | bridge_wr_data[31:24];
@@ -112,6 +114,8 @@ module pk_io_psk #(
 				INTERACT_BASE + 32'h34: pixasp_74  <= wv[1:0];
 				INTERACT_BASE + 32'h38: bgmt_74    <= wv[0];
 				INTERACT_BASE + 32'h3C: pinkpal_74 <= (wv[5:0] > 6'd32) ? 6'd0 : wv[5:0];
+				INTERACT_BASE + 32'h40: blood_74   <= wv[1:0];
+				INTERACT_BASE + 32'h44: handi_74   <= wv[1:0];
 				default: ;
 			endcase
 		end
@@ -121,13 +125,15 @@ module pk_io_psk #(
 	reg [1:0]  srv_sync = 2'd0;
 	reg [15:0] rst_stretch = 16'd0;
 	reg [2:0]  diff_s = 3'd0, lives_s = 3'd0;
-	reg [1:0]  demo_s = 2'd0;
+	reg [1:0]  demo_s = 2'd0, blood_s = 2'd0, handi_s = 2'd0;
 	always @(posedge clk_sys) begin
 		rst_sync <= {rst_sync[1:0], reset_tog_74};
 		srv_sync <= {srv_sync[0], service_74};
 		diff_s   <= diff_74;      // quasi-static menu values
 		lives_s  <= lives_74;
 		demo_s   <= demo_74;
+		blood_s  <= blood_74;
+		handi_s  <= handi_74;
 		audio_vol <= vol_74;
 		tate_mode <= tate_74;
 		pix_aspect <= pixasp_74;
@@ -304,7 +310,12 @@ module pk_io_psk #(
 	//    Lives (4,2,1,3 = 0..3). A menu value of 0 keeps the .rom default, so
 	//    games with a different layout (Battle K-Road) are untouched as long
 	//    as the menu stays on Default.
+	//    Battle K-Road only: bit4 Blood Effects (On=1), bit5 Handicap Mode
+	//    (On=0).
 	// ---------------------------------------------------------------------
+	// Battle K-Road (fighting game) is the only horizontal game whose board
+	// flags are exactly 0x01.
+	wire battle_kroad = (board_flags == 8'h01) && !vertical;
 	reg [1:0] diff_code, lives_code;
 	always @(*) begin
 		case (diff_s)
@@ -325,6 +336,10 @@ module pk_io_psk #(
 		if (diff_s  != 3'd0) dip_eff[3:2] <= diff_code;
 		if (lives_s != 3'd0) dip_eff[5:4] <= lives_code;
 		if (demo_s  != 2'd0) dip_eff[1]   <= (demo_s == 2'd1);  // Off = 1
+		if (battle_kroad) begin
+			if (blood_s != 2'd0) dip_eff[4] <= (blood_s == 2'd2);  // On = 1
+			if (handi_s != 2'd0) dip_eff[5] <= (handi_s == 2'd1);  // Off = 1
+		end
 	end
 
 	// ---------------------------------------------------------------------
@@ -374,9 +389,7 @@ module pk_io_psk #(
 		map_pad[13] = k[15] & k[14];        // Start + Select
 	endfunction
 
-	// Battle K-Road (fighting game) never gets autofire. It is the only
-	// horizontal game whose board flags are exactly 0x01.
-	wire battle_kroad = (board_flags == 8'h01) && !vertical;
+	// Battle K-Road never gets autofire.
 
 	wire [1:0] eff_tate = vertical ? tate_mode : 2'd0;
 	reg [31:0] k1_s = 32'd0, k2_s = 32'd0;
