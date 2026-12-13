@@ -8,7 +8,7 @@ Based on the [`Psikyo 68k openFPGA core by DanimanX v1.0.1`](https://github.com/
 
 ## Description
 
-This fork aims to bring quality of life improvements, especially when playing shmups on the Analogue Pocket.
+This fork aims to bring quality of life improvements to this core, especially for shmups. Differences with DanimanX v1.0.1 release :
 
 **Controls :**
 - clean inputs : Controls menu does not bug anymore (8 inputs max as defined in [`Analogue Keycode List`](https://www.analogue.co/developer/docs/openfpga/core-definition-files/input-json))
@@ -19,7 +19,7 @@ This fork aims to bring quality of life improvements, especially when playing sh
 
 **Folders :**
 - changed plateform's category to "Arcade Multi" since the core launches multiple games
-- re-organised Assets folder with _alternatives\ folder where extra version .json are located
+- re-organised Assets folder with _alternatives\ folder where extra versions .json are located
 
 **Appearance :**
 - new icon conform to [`Analogue Pocket standards`](https://www.analogue.co/developer/docs/openfpga/packaging-a-core#graphical-asset-formats) (thanks to [`agg23 Image Processor`](https://github.com/agg23/Analogue-Pocket-Image-Process))
