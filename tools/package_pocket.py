@@ -60,7 +60,7 @@ def main():
     # It also gets its own Core Settings menu: no autofire or rotation (horizontal
     # game), no Lives (its DIP bits 4-5 are Blood Effects and Handicap Mode).
     menu = json.load(open(os.path.join(here, "deluxe", "interact.json")))
-    hidden = {3, 6, 20, 21}  # Lives, Rotated Mode, Autofire, Rotated Pixel Aspect
+    hidden = {3, 6, 20}  # Lives, Display Rotation, Autofire
     menu["interact"]["variables"] = [
         v for v in menu["interact"]["variables"] if v["id"] not in hidden]
     # Its own DIP switches, listed right after Difficulty (id 2).

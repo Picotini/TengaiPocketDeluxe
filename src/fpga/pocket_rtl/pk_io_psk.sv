@@ -105,7 +105,10 @@ module pk_io_psk #(
 				INTERACT_BASE + 32'h00: if (wv[0]) reset_tog_74 <= ~reset_tog_74;
 				INTERACT_BASE + 32'h04: service_74 <= wv[0];
 				INTERACT_BASE + 32'h08: vol_74     <= wv[1:0];
-				INTERACT_BASE + 32'h0C: tate_74    <= wv[1:0];
+				INTERACT_BASE + 32'h0C: begin   // Display Rotation: 0..2 = rotation, 3..4 = aspect
+					tate_74   <= (wv[2:0] == 3'd1 || wv[2:0] == 3'd2) ? wv[1:0] : 2'd0;
+					pixasp_74 <= (wv[2:0] == 3'd3) ? 2'd1 : (wv[2:0] == 3'd4) ? 2'd2 : 2'd0;
+				end
 				INTERACT_BASE + 32'h10: diff_74    <= wv[2:0];
 				INTERACT_BASE + 32'h14: lives_74   <= wv[2:0];
 				INTERACT_BASE + 32'h18: demo_74    <= wv[1:0];
@@ -114,7 +117,6 @@ module pk_io_psk #(
 				INTERACT_BASE + 32'h24: dbgsrc_74  <= wv[1:0];
 				INTERACT_BASE + 32'h28: if (wv[0]) rearm_74 <= ~rearm_74;
 				INTERACT_BASE + 32'h30: affreq_74  <= wv[1:0];
-				INTERACT_BASE + 32'h34: pixasp_74  <= wv[1:0];
 				INTERACT_BASE + 32'h38: bgmt_74    <= wv[0];
 				INTERACT_BASE + 32'h3C: pinkpal_74 <= (wv[5:0] > 6'd32) ? 6'd0 : wv[5:0];
 				INTERACT_BASE + 32'h40: blood_74   <= wv[1:0];

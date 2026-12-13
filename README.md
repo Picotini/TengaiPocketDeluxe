@@ -26,7 +26,7 @@ This fork aims to bring to this core quality of life improvements, especially wh
 - improved core description
 
 **Display :**
-- new Rotated Pixel Aspect menu for vertical games in Rotated Mode Off: 4:3 (original), 6:5 (larger), 8:7 (larger+)
+- new Display Rotation menu: 0° (4:3 original, 6:5 larger or 8:7 larger+ for vertical games), 90° CW or 90° CCW
 - pause game and music when entering Analogue Menu
 - new option to display current music playing in-game (all games)
 
