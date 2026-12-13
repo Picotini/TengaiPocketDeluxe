@@ -39,6 +39,7 @@ This fork aims to bring quality of life improvements to this core, especially fo
 
 68k platform :
 - diminish debug time for 3 seconds
+- make BGM text appear from Right
 - implement Freeplay option (radio box, x8 DIP SW 1 ON for Freeplay)
 - implement Life Extend option (400k* 600k for Gunbird & Samurai Aces, 600k* 800k for Strikers 1945 & Tengai)
 - implement Pink Bullets Cheat (radio box)
