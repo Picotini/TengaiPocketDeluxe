@@ -5,7 +5,7 @@
             {
                 "type": "default",
                 "mappings": [
-                    { "id": 6, "name": "Shot 1 (auto)", "key": "pad_btn_a" },
+                    { "id": 6, "name": "Shot 1 (autofire)", "key": "pad_btn_a" },
                     { "id": 5, "name": "Bomb", "key": "pad_btn_b" },
                     { "id": 7, "name": "Shot 2", "key": "pad_trig_l" },
                     { "id": 4, "name": "Shot 3", "key": "pad_trig_r" },
