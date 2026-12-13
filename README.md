@@ -30,6 +30,9 @@ This fork aims to bring to this core quality of life improvements, especially wh
 - pause game and music when entering menu
 - added an option to display the name of the music currently playing for all games
 
+**Debug :**
+- Debug Menu option for Strikers 1945 (World): turn it on with Service Mode to get the developers' test menu with all its titles (the `.rom` file is not modified). Debug unlock originally found by [Kuze](https://www.arcade-projects.com/threads/psikyo-debug-mode-unlocks-gunbird-strikers-1945-tengai-samurai-aces-battle-k-road.22199/)
+
 ## To do
 
 - implement Freeplay option (radio box, all coin DIPs ON for Freeplay)

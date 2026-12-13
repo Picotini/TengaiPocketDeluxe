@@ -44,6 +44,7 @@ module pk_io_psk #(
 	output reg  [1:0]  pix_aspect = 2'd0,      // Pixel Aspect (Normal mode only): 0 = 4:3, 1 = 6:5, 2 = 8:7
 	output reg         bgm_title_en = 1'b1,    // Display BGM Title (menu), default on
 	output reg  [5:0]  pink_pal = 6'd0,        // Pink Bullets (menu): 0 = off, n+1 = sprite palette n (0..31)
+	output reg         dbg_menu_s1945 = 1'b0,  // Debug Menu (menu) on the one supported .rom
 	output reg  [1:0]  sdram_cap_sel = 2'd0,   // SDRAM read capture point
 	output reg         dbg_overlay = 1'b0,     // debug tracer overlay (menu)
 	output reg  [1:0]  dbg_src = 2'd0,         // tracer mode: [0] ring, [1] freeze on trigger
@@ -90,6 +91,7 @@ module pk_io_psk #(
 	reg [5:0] pinkpal_74   = 6'd0;   // Pink Bullets: 0 = off, 1..32 = sprite palette 0..31
 	reg [1:0] blood_74     = 2'd0;   // Battle K-Road: 0 = default, 1 = off, 2 = on
 	reg [1:0] handi_74     = 2'd0;   // Battle K-Road: 0 = default, 1 = off, 2 = on
+	reg       dbgmenu_74   = 1'b0;   // Debug Menu: 0 = off, 1 = on
 
 	// list values arrive in either byte order (bridge_endian_little)
 	wire [7:0] wv = bridge_wr_data[7:0] | bridge_wr_data[31:24];
@@ -116,6 +118,7 @@ module pk_io_psk #(
 				INTERACT_BASE + 32'h3C: pinkpal_74 <= (wv[5:0] > 6'd32) ? 6'd0 : wv[5:0];
 				INTERACT_BASE + 32'h40: blood_74   <= wv[1:0];
 				INTERACT_BASE + 32'h44: handi_74   <= wv[1:0];
+				INTERACT_BASE + 32'h48: dbgmenu_74 <= wv[0];
 				default: ;
 			endcase
 		end
@@ -147,6 +150,14 @@ module pk_io_psk #(
 		else if (rst_stretch != 16'd0) rst_stretch <= rst_stretch - 16'd1;
 		core_reset_btn <= (rst_stretch != 16'd0);
 	end
+
+	// The Debug Menu patch is an address inside one program ROM, so it is only
+	// armed for the image whose payload CRC32 (.rom header 0x00C) matches:
+	// Strikers 1945 (World).
+	localparam [31:0] CRC_S1945_WORLD = 32'h1422_DCD3;
+	reg [31:0] rom_crc = 32'd0;
+	always @(posedge clk_sys)
+		dbg_menu_s1945 <= dbgmenu_74 && (rom_crc == CRC_S1945_WORLD);
 
 	// ---------------------------------------------------------------------
 	// 2. ROM slot -> dcfifo (clk_74a -> clk_sys)
@@ -254,6 +265,7 @@ module pk_io_psk #(
 							board_flags <= fifo_q[7:0];
 							blob_len    <= fifo_q[31:16];
 						end
+						27'h00C: rom_crc       <= fifo_q[31:0];
 						27'h010: dip_sw[31:0]  <= fifo_q[31:0];
 						27'h014: dip_sw[63:32] <= fifo_q[31:0];
 						27'h018: vertical      <= fifo_q[0];

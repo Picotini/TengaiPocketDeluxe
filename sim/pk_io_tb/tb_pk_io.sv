@@ -49,6 +49,7 @@ module tb_pk_io;
 	wire [1:0]  audio_vol;
 	wire [1:0]  tate_mode;
 	wire        bgm_title_en;
+	wire        dbg_menu_s1945;
 	wire [7:0]  board_flags;
 	wire        vertical;
 	wire [63:0] dip_sw, dip_eff;
@@ -78,6 +79,7 @@ module tb_pk_io;
 		.audio_vol(audio_vol),
 		.tate_mode(tate_mode),
 		.bgm_title_en(bgm_title_en),
+		.dbg_menu_s1945(dbg_menu_s1945),
 		.board_flags(board_flags),
 		.vertical(vertical),
 		.dip_sw(dip_sw),
@@ -430,6 +432,22 @@ module tb_pk_io;
 		repeat (6) @(posedge clk_sys);
 		if (bgm_title_en === 1'b1) $display("PASS: bgm_title_en on");
 		else begin $display("FAIL: bgm_title_en on == %b", bgm_title_en); errors = errors + 1; end
+
+		// ---- (g) Debug Menu: interact 0xF0000048, Strikers 1945 World only
+		@(negedge clk_74a);
+		bridge_addr = 32'hF000_0048; bridge_wr_data = 32'h0000_0001; bridge_wr = 1'b1;
+		@(negedge clk_74a);
+		bridge_wr = 1'b0;
+		repeat (6) @(posedge clk_sys);
+		if (dbg_menu_s1945 === 1'b0) $display("PASS: Debug Menu ignored for another .rom CRC");
+		else begin $display("FAIL: Debug Menu armed for CRC 0"); errors = errors + 1; end
+		@(negedge clk_74a);                     // header word 0x00C = payload CRC32
+		bridge_addr = 32'h0000_000C; bridge_wr_data = 32'h1422_DCD3; bridge_wr = 1'b1;
+		@(negedge clk_74a);
+		bridge_wr = 1'b0;
+		repeat (20) @(posedge clk_sys);
+		if (dbg_menu_s1945 === 1'b1) $display("PASS: Debug Menu armed for Strikers 1945 World");
+		else begin $display("FAIL: Debug Menu not armed"); errors = errors + 1; end
 
 		if (errors == 0) $display("ALL PASS");
 		else             $display("TESTS FAILED");
