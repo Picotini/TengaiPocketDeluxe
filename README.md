@@ -13,12 +13,13 @@ This fork aims to bring quality of life improvements, especially when playing sh
 **Controls :**
 - clean inputs : Controls menu does not bug anymore (8 inputs max as defined in [`Analogue Keycode List`](https://www.analogue.co/developer/docs/openfpga/core-definition-files/input-json))
 - new autofire input, adjustable via Autofire Frequency in core menu (Off / 15Hz / 20Hz / 30Hz)
-- new default controls for Gunbird, Samurai Aces, Strikers 1945 and Tengai (B = autofire / A = bomb / L and R triggers = shot), for Tate and Yoko mode
+- new default controls for Gunbird, Samurai Aces, Strikers 1945 and Tengai (B = autofire / A = bomb / L and R triggers = shot)
+- direction inputs are rotated when Screen is rotated, but buttons inputs stay the same
 - new input names for Battle K-Road (X = Light Punch / B = Medium Punch / A = Heavy Punch / Y = Light Kick / L = Medium Kick / R = Heavy Kick)
 
 **Folders :**
 - changed plateform's category to "Arcade Multi" since the core launches multiple games
-- re-organised Assets folder with _alternatives\ folder for extra .json
+- re-organised Assets folder with _alternatives\ folder where extra version .json are located
 
 **Appearance :**
 - new icon conform to [`Analogue Pocket standards`](https://www.analogue.co/developer/docs/openfpga/packaging-a-core#graphical-asset-formats) (thanks to [`agg23 Image Processor`](https://github.com/agg23/Analogue-Pocket-Image-Process))
@@ -26,9 +27,9 @@ This fork aims to bring quality of life improvements, especially when playing sh
 - improved core description
 
 **Display :**
-- new Display Rotation menu: 0° (4:3 original, 6:5 larger or 8:7 larger+ for vertical games), 90° CW or 90° CCW
-- pause game and music when entering Analogue Menu
-- new option to display current music playing in-game (all games)
+- new Screen Rotation menu for vertical games : Upright 4:3 (Original), Upright 6:5 (Larger), Upright 8:7 (Larger+), 90 CW (Right) and 90 CCW (Left)
+- entering Analogue Menu now pauses game and music
+- new option Display BGM Title to display current music playing in game
 
 **Debug :**
 - extended service mode with Debug Menu feature (all games) : go into Service Mode, Reset Core, to get the developers' test menu. The core holds P1 Button 1 for the first 8 seconds, which is how the games unlock it (the `.rom` files are not modified). Debug menus documented by [Kuze](https://www.arcade-projects.com/threads/psikyo-debug-mode-unlocks-gunbird-strikers-1945-tengai-samurai-aces-battle-k-road.22199/)
