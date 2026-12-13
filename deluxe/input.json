@@ -11,6 +11,11 @@
                         "key": "pad_trig_r"
                     },
                     {
+                        "id": 7,
+                        "name": "Shot 2",
+                        "key": "pad_trig_l"
+                    },
+                    {
                         "id": 5,
                         "name": "Bomb",
                         "key": "pad_btn_a"

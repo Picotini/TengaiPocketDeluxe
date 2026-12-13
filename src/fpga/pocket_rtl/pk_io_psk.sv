@@ -383,7 +383,7 @@ module pk_io_psk #(
 			map_pad[8] = k[8];           // L  -> Button 5
 			map_pad[9] = k[9];           // R  -> Button 6
 		end else begin                   // shoot'em-ups: three buttons
-			map_pad[4] = k[9] | ((tate != 2'd0) & k[8]); // R (or L in TATE) -> Shot
+			map_pad[4] = k[9] | k[8];   // R or L -> Shot
 			map_pad[5] = k[4];           // A  -> Bomb
 			map_pad[6] = k[5];           // B  -> Autofire
 		end
