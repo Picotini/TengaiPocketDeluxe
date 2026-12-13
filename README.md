@@ -37,6 +37,7 @@ This fork aims to bring quality of life improvements, especially when playing sh
 ## To do
 
 68k platform :
+- diminish debug time for 3 seconds
 - implement Freeplay option (radio box, x8 DIP SW 1 ON for Freeplay)
 - implement Life Extend option (400k* 600k for Gunbird & Samurai Aces, 600k* 800k for Strikers 1945 & Tengai)
 - implement Pink Bullets Cheat (radio box)
