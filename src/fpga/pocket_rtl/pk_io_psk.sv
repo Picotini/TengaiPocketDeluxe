@@ -21,7 +21,7 @@
 module pk_io_psk #(
 	parameter [31:0] INTERACT_BASE = 32'hF000_0000,
 	parameter [24:0] ADPCMA_BASE   = 25'h0E40000,
-	parameter [29:0] DBG_HOLD_CYCLES = 30'd687_272_727   // 8 s of clk_sys
+	parameter [29:0] DBG_HOLD_CYCLES = 30'd343_636_364   // 4 s of clk_sys
 ) (
 	// ---- APF side (clk_74a) ----
 	input  wire        clk_74a,
