@@ -8,7 +8,7 @@ Based on the [`Psikyo 68k openFPGA core by DanimanX v1.0.1`](https://github.com/
 
 ## Description
 
-This fork aims to bring to this core quality of life improvements, especially when playing shmups on the Analogue Pocket.
+This fork aims to bring quality of life improvements, especially when playing shmups on the Analogue Pocket.
 
 **Controls :**
 - clean inputs : Controls menu does not bug anymore (8 inputs max as defined in [`Analogue Keycode List`](https://www.analogue.co/developer/docs/openfpga/core-definition-files/input-json))
