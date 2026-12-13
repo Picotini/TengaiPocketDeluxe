@@ -13,7 +13,7 @@ This fork aims to bring quality of life improvements, especially when playing sh
 **Controls :**
 - clean inputs : Controls menu does not bug anymore (8 inputs max as defined in [`Analogue Keycode List`](https://www.analogue.co/developer/docs/openfpga/core-definition-files/input-json))
 - new autofire input, adjustable via Autofire Frequency in core menu (Off / 15Hz / 20Hz / 30Hz)
-- new default controls for Gunbird, Samurai Aces, Strikers 1945 and Tengai (A = autofire / A = bomb / L and R triggers = shot)
+- new default controls for Gunbird, Samurai Aces, Strikers 1945 and Tengai (A = autofire / B = bomb / L and R triggers = shot)
 - direction inputs are rotated when Screen is rotated, but buttons inputs stay the same
 - new input names for Battle K-Road (X = Light Punch / B = Medium Punch / A = Heavy Punch / Y = Light Kick / L = Medium Kick / R = Heavy Kick)
 
@@ -37,9 +37,6 @@ This fork aims to bring quality of life improvements, especially when playing sh
 ## To do
 
 68k platform :
-- invert B and A Button inputs for commodity
-- re-organise Pocket Menu for more clarity, merge certain entries (to stay in the 16 entries limit)
-- remove "Default" in various menu entries and replace by : Difficulty > Normal (Default), Lives > 3 (Default), Demo Sounds > Off (Default)
 - implement Freeplay option (radio box, x8 DIP SW 1 ON for Freeplay)
 - implement Life Extend option (400k* 600k for Gunbird & Samurai Aces, 600k* 800k for Strikers 1945 & Tengai)
 - implement Pink Bullets Cheat (radio box)
