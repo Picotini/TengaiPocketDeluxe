@@ -48,6 +48,7 @@ This fork aims to bring quality of life improvements, especially when playing sh
 
 Game specific :
 - Battle K-Road : define Blood Effects : Off (Default) Handicap Mode : Off (Default) Demo Sounds : On (Default)
+- Battle K-Road : verify correct implementation of Blood Effects (DIP SW 2-5 ON/OFF) and Handicap Mode (DIP SW 2-6 ON/OFF)
 - Strikers 1945 : restore Pilot Reveal Endings for a less censored World version (to look like the Japanese one)
 - Tengai : implement Unlock Hidden Character Cheat (Aine) (arcade cheat code : ↑↑↑ ↓↓↓ ↑↑↑↑↑↑↑ on the "?")
 
