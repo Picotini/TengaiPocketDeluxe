@@ -11,27 +11,27 @@ Based on the [`Psikyo 68k openFPGA core by DanimanX v1.0.1`](https://github.com/
 This fork aims to bring to this core quality of life improvements, especially when playing shmups on the Analogue Pocket.
 
 **Controls :**
-- clean inputs : control menu does not bug anymore (8 inputs max as defined in [`Analogue Keycode List`](https://www.analogue.co/developer/docs/openfpga/core-definition-files/input-json))
-- autofire for Button A, with adjustable frequency via the core menu (Off / 15Hz / 20Hz / 30Hz)
-- changed default controls inputs for Gunbird, Samurai Aces, Strikers 1945 and Tengai (B = autofire / A = bomb / L and R triggers = shot)
-- changed default controls name for Battle K-Road (X = Light Punch / B = Medium Punch / A = Heavy Punch / Y = Light Kick / L = Medium Kick / R = Heavy Kick)
+- clean inputs : Controls menu does not bug anymore (8 inputs max as defined in [`Analogue Keycode List`](https://www.analogue.co/developer/docs/openfpga/core-definition-files/input-json))
+- new autofire input, adjustable via Autofire Frequency in core menu (Off / 15Hz / 20Hz / 30Hz)
+- new default controls for Gunbird, Samurai Aces, Strikers 1945 and Tengai (B = autofire / A = bomb / L and R triggers = shot), for Tate and Yoko mode
+- new input names for Battle K-Road (X = Light Punch / B = Medium Punch / A = Heavy Punch / Y = Light Kick / L = Medium Kick / R = Heavy Kick)
 
 **Folders :**
 - changed plateform's category to "Arcade Multi" since the core launches multiple games
 - re-organised Assets folder with _alternatives\ folder for extra .json
 
 **Appearance :**
-- changed and conformed icon to [`Analogue Pocket standards`](https://www.analogue.co/developer/docs/openfpga/packaging-a-core#graphical-asset-formats) (thanks to [`agg23 Image Processor`](https://github.com/agg23/Analogue-Pocket-Image-Process))
-- changed image core and conformed it to [`Analogue Pocket standards`](https://www.analogue.co/developer/docs/openfpga/packaging-a-core#graphical-asset-formats) (thanks to [`agg23 Image Processor`](https://github.com/agg23/Analogue-Pocket-Image-Process))
+- new icon conform to [`Analogue Pocket standards`](https://www.analogue.co/developer/docs/openfpga/packaging-a-core#graphical-asset-formats) (thanks to [`agg23 Image Processor`](https://github.com/agg23/Analogue-Pocket-Image-Process))
+- new image core conform to [`Analogue Pocket standards`](https://www.analogue.co/developer/docs/openfpga/packaging-a-core#graphical-asset-formats) (thanks to [`agg23 Image Processor`](https://github.com/agg23/Analogue-Pocket-Image-Process))
 - improved core description
 
 **Display :**
-- added a Rotated Pixel Aspect menu entry for vertical games in Rotated Mode Off: 4:3 (original), 6:5 (larger), 8:7 (larger+)
-- pause game and music when entering menu
-- added an option to display the name of the music currently playing for all games
+- new Rotated Pixel Aspect menu for vertical games in Rotated Mode Off: 4:3 (original), 6:5 (larger), 8:7 (larger+)
+- pause game and music when entering Analogue Menu
+- new option to display current music playing in-game (all games)
 
 **Debug :**
-- Debug Menu option, all games: turn it on with Service Mode, then Reset Core, to get the developers' test menu. The core holds P1 Button 1 for the first 8 seconds, which is how the games unlock it (the `.rom` files are not modified). Debug menus documented by [Kuze](https://www.arcade-projects.com/threads/psikyo-debug-mode-unlocks-gunbird-strikers-1945-tengai-samurai-aces-battle-k-road.22199/)
+- extended service mode with Debug Menu feature (all games) : go into Service Mode, Reset Core, to get the developers' test menu. The core holds P1 Button 1 for the first 8 seconds, which is how the games unlock it (the `.rom` files are not modified). Debug menus documented by [Kuze](https://www.arcade-projects.com/threads/psikyo-debug-mode-unlocks-gunbird-strikers-1945-tengai-samurai-aces-battle-k-road.22199/)
 
 ## To do
 
