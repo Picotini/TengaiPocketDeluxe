@@ -387,9 +387,9 @@ module pk_io_psk #(
 			map_pad[8] = k[8];           // L  -> Button 5
 			map_pad[9] = k[9];           // R  -> Button 6
 		end else begin                   // shoot'em-ups: three buttons
-			map_pad[4] = k[9] | k[8];   // R or L -> Shot
-			map_pad[5] = k[4];           // A  -> Bomb
-			map_pad[6] = k[5];           // B  -> Autofire
+			map_pad[4] = k[9] | k[8];    // R or L -> Shot 3 / Shot 2
+			map_pad[5] = k[5];           // B  -> Bomb
+			map_pad[6] = k[4];           // A  -> Shot 1 (autofire)
 		end
 		map_pad[10] = k[15] & ~k[14];
 		map_pad[11] = k[14] & ~k[15];
