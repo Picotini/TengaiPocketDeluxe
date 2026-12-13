@@ -27,6 +27,7 @@ This fork aims to bring quality of life improvements to this core, especially fo
 - improved core description
 
 **Display :**
+- re-arranged Core menu for maximum features and clarity
 - new Screen Rotation menu for vertical games : Upright 4:3 (Original), Upright 6:5 (Larger), Upright 8:7 (Larger+), 90 CW (Right) and 90 CCW (Left)
 - entering Analogue Menu now pauses game and music
 - new option Display BGM Title to display current music playing in game
