@@ -2,7 +2,7 @@
     "interact": {
         "magic": "APF_VER_1",
         "variables": [
-            {"name": "Display Rotation", "id": 6, "type": "list", "enabled": true, "persist": true, "writeonly": true, "address": "0xF000000C", "options": [{"name": "0° / 4:3 (original)", "value": 0}, {"name": "0° / 6:5 (larger)", "value": 3}, {"name": "0° / 8:7 (larger+)", "value": 4}, {"name": "90° CW (Right)", "value": 1}, {"name": "90° CCW (Left)", "value": 2}], "defaultval": 0},
+            {"name": "Display Rotation", "id": 6, "type": "list", "enabled": true, "persist": true, "writeonly": true, "address": "0xF000000C", "options": [{"name": "0° 4:3 (original)", "value": 0}, {"name": "0° 6:5 (larger)", "value": 3}, {"name": "0° 8:7 (larger+)", "value": 4}, {"name": "90° CW (Right)", "value": 1}, {"name": "90° CCW (Left)", "value": 2}], "defaultval": 0},
             {"name": "Autofire Frequency", "id": 20, "type": "list", "enabled": true, "persist": true, "writeonly": true, "address": "0xF0000030", "options": [{"name": "Off", "value": 0}, {"name": "15Hz", "value": 1}, {"name": "20Hz", "value": 2}, {"name": "30Hz", "value": 3}], "defaultval": 0},
             {"name": "Difficulty", "id": 2, "type": "list", "enabled": true, "persist": true, "writeonly": true, "address": "0xF0000010", "options": [{"name": "Default", "value": 0}, {"name": "Easy", "value": 1}, {"name": "Normal", "value": 2}, {"name": "Hard", "value": 3}, {"name": "Hardest", "value": 4}], "defaultval": 0},
             {"name": "Lives", "id": 3, "type": "list", "enabled": true, "persist": true, "writeonly": true, "address": "0xF0000014", "options": [{"name": "Default", "value": 0}, {"name": "1", "value": 1}, {"name": "2", "value": 2}, {"name": "3", "value": 3}, {"name": "4", "value": 4}], "defaultval": 0},
