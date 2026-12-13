@@ -58,10 +58,9 @@ def main():
         [{"id": i, "name": names[i], "key": keys[i]} for i in keys]
         + [m for m in pad["mappings"] if m["id"] >= 10])  # Start, Coin
     # It also gets its own Core Settings menu: no autofire or rotation (horizontal
-    # game), no Lives (its DIP bits 4-5 are Blood Effects and Handicap Mode),
-    # no Debug Menu (only patched for Strikers 1945).
+    # game), no Lives (its DIP bits 4-5 are Blood Effects and Handicap Mode).
     menu = json.load(open(os.path.join(here, "deluxe", "interact.json")))
-    hidden = {3, 6, 20, 21, 26}  # Lives, Rotated Mode, Autofire, Rotated Pixel Aspect, Debug Menu
+    hidden = {3, 6, 20, 21}  # Lives, Rotated Mode, Autofire, Rotated Pixel Aspect
     menu["interact"]["variables"] = [
         v for v in menu["interact"]["variables"] if v["id"] not in hidden]
     # Its own DIP switches, listed right after Difficulty (id 2).

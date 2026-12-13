@@ -98,7 +98,7 @@ module psikyo_pocket_top (
 	wire [1:0]  pix_aspect;
 	wire        bgm_title_en;
 	wire [5:0]  pink_pal;
-	wire        dbg_menu_s1945;
+	wire        cpu_held;                 // assigned in section 4
 	wire [1:0]  sdram_cap_sel;
 	wire        dbg_overlay, dbg_rearm;
 	wire [1:0]  dbg_src;
@@ -117,10 +117,10 @@ module psikyo_pocket_top (
 		.bridge_addr(bridge_addr), .bridge_wr(bridge_wr), .bridge_wr_data(bridge_wr_data),
 		.cont1_key(cont1_key), .cont2_key(cont2_key),
 		.apf_dataslot_complete(apf_dataslot_complete),
-		.clk_sys(clk_sys), .pll_locked(pll_locked),
+		.clk_sys(clk_sys), .pll_locked(pll_locked), .cpu_held(cpu_held),
 		.joystick_0(joystick_0), .joystick_1(joystick_1),
 		.core_reset_btn(core_reset_btn), .audio_vol(audio_vol), .tate_mode(tate_mode), .pix_aspect(pix_aspect),
-		.bgm_title_en(bgm_title_en), .pink_pal(pink_pal), .dbg_menu_s1945(dbg_menu_s1945),
+		.bgm_title_en(bgm_title_en), .pink_pal(pink_pal),
 		.sdram_cap_sel(sdram_cap_sel),
 		.dbg_overlay(dbg_overlay), .dbg_src(dbg_src), .dbg_rearm(dbg_rearm),
 		.board_flags(mod_board), .vertical(vertical), .dip_sw(dip_rom), .dip_eff(dip_sw),
@@ -205,6 +205,7 @@ module psikyo_pocket_top (
 	wire        chk_busy, chk_done, chk_ok;
 	wire [31:0] chk_wsum, chk_rsum;
 	wire [19:0] chk_words;
+	assign cpu_held = reset | chk_busy;
 
 	psikyo_top #(.BOARD_GUNBIRD(1'b0), .DEBUG_TRACER(1'b0), .EXT_WORKRAM(1'b1)) u_psikyo (
 		.ext_workram_addr(wr_addr), .ext_workram_wel(wr_wel), .ext_workram_weh(wr_weh),
@@ -239,7 +240,6 @@ module psikyo_pocket_top (
 		.hsync(hsync), .vsync(vsync), .rgb(rgb),
 
 		.dbg_overlay(dbg_overlay), .dbg_render_dis(3'd0), .pause(pause), .pink_pal(pink_pal),
-		.dbg_menu_s1945(dbg_menu_s1945),
 		.hs_address(17'd0), .hs_data_in(8'd0), .hs_data_out(),
 		.hs_read(1'b0), .hs_write(1'b0),
 		.snd_irq_en(1'b1), .dbg_src(dbg_src), .dbg_window(4'd0), .dbg_rearm(dbg_rearm),

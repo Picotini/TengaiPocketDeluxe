@@ -137,7 +137,6 @@ module psikyo_top #(
 	input  logic [2:0]  dbg_render_dis,
 	input  logic [5:0]  pink_pal,      // Pink Bullets: 0 = off, n+1 = sprite palette n
 	input  logic         pause,
-	input  logic         dbg_menu_s1945, // Debug Menu: patch one program ROM word
 
 	// hiscore work-RAM access (rtl/hiscore.v) -- see psikyo_core's ports
 	input  logic [16:0] hs_address,
@@ -160,16 +159,6 @@ module psikyo_top #(
 	logic [18:0] cpu_rom_addr;
 	logic         cpu_rom_valid;
 	logic [15:0] cpu_rom_data;
-
-	// Debug Menu (Strikers 1945 World): the test mode menu at 0x15660 picks its
-	// item list with "moveq #0,d0" (0x7000) and only shows the developers' full
-	// list with "moveq #1,d0" (0x7001). Setting bit 0 of that one word on the
-	// CPU's read path leaves the .rom file and the SDRAM copy untouched. The
-	// address match is registered to keep the data path down to one OR gate.
-	localparam logic [18:0] DBG_MENU_ADDR = 19'(24'h015660 >> 1);  // word address
-	logic dbg_menu_hit;
-	always_ff @(posedge clk) dbg_menu_hit <= dbg_menu_s1945 && (cpu_rom_addr == DBG_MENU_ADDR);
-	wire [15:0] cpu_rom_data_patched = {cpu_rom_data[15:1], cpu_rom_data[0] | dbg_menu_hit};
 
 	logic         l0_gfxrom_req, l1_gfxrom_req;
 	logic [21:0] l0_gfxrom_addr, l1_gfxrom_addr;
@@ -306,7 +295,7 @@ module psikyo_top #(
 		.clk(clk), .ce_pix(ce_pix), .reset(core_reset), .video_reset(reset),
 		.cpu_rom_req(cpu_rom_req), .cpu_rom_addr(cpu_rom_addr),
 		.cpu_rom_valid(cpu_rom_valid & ~chk_busy),   // romcheck reads share the bridge; keep them out of the CPU and its tracer
-		 .cpu_rom_data(cpu_rom_data_patched),
+		 .cpu_rom_data(cpu_rom_data),
 		.l0_gfxrom_req(l0_gfxrom_req), .l0_gfxrom_addr(l0_gfxrom_addr),
 		.l0_gfxrom_valid(l0_gfxrom_valid), .l0_gfxrom_data(l0_gfxrom_data),
 		.l1_gfxrom_req(l1_gfxrom_req), .l1_gfxrom_addr(l1_gfxrom_addr),

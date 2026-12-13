@@ -20,7 +20,8 @@
 
 module pk_io_psk #(
 	parameter [31:0] INTERACT_BASE = 32'hF000_0000,
-	parameter [24:0] ADPCMA_BASE   = 25'h0E40000
+	parameter [24:0] ADPCMA_BASE   = 25'h0E40000,
+	parameter [29:0] DBG_HOLD_CYCLES = 30'd687_272_727   // 8 s of clk_sys
 ) (
 	// ---- APF side (clk_74a) ----
 	input  wire        clk_74a,
@@ -35,6 +36,7 @@ module pk_io_psk #(
 	// ---- core side (clk_sys) ----
 	input  wire        clk_sys,
 	input  wire        pll_locked,
+	input  wire        cpu_held,       // the game CPU is being held in reset
 
 	output reg  [31:0] joystick_0 = 32'd0,
 	output reg  [31:0] joystick_1 = 32'd0,
@@ -44,7 +46,6 @@ module pk_io_psk #(
 	output reg  [1:0]  pix_aspect = 2'd0,      // Pixel Aspect (Normal mode only): 0 = 4:3, 1 = 6:5, 2 = 8:7
 	output reg         bgm_title_en = 1'b1,    // Display BGM Title (menu), default on
 	output reg  [5:0]  pink_pal = 6'd0,        // Pink Bullets (menu): 0 = off, n+1 = sprite palette n (0..31)
-	output reg         dbg_menu_s1945 = 1'b0,  // Debug Menu (menu) on the one supported .rom
 	output reg  [1:0]  sdram_cap_sel = 2'd0,   // SDRAM read capture point
 	output reg         dbg_overlay = 1'b0,     // debug tracer overlay (menu)
 	output reg  [1:0]  dbg_src = 2'd0,         // tracer mode: [0] ring, [1] freeze on trigger
@@ -150,14 +151,6 @@ module pk_io_psk #(
 		else if (rst_stretch != 16'd0) rst_stretch <= rst_stretch - 16'd1;
 		core_reset_btn <= (rst_stretch != 16'd0);
 	end
-
-	// The Debug Menu patch is an address inside one program ROM, so it is only
-	// armed for the image whose payload CRC32 (.rom header 0x00C) matches:
-	// Strikers 1945 (World).
-	localparam [31:0] CRC_S1945_WORLD = 32'h1422_DCD3;
-	reg [31:0] rom_crc = 32'd0;
-	always @(posedge clk_sys)
-		dbg_menu_s1945 <= dbgmenu_74 && (rom_crc == CRC_S1945_WORLD);
 
 	// ---------------------------------------------------------------------
 	// 2. ROM slot -> dcfifo (clk_74a -> clk_sys)
@@ -265,7 +258,6 @@ module pk_io_psk #(
 							board_flags <= fifo_q[7:0];
 							blob_len    <= fifo_q[31:16];
 						end
-						27'h00C: rom_crc       <= fifo_q[31:0];
 						27'h010: dip_sw[31:0]  <= fifo_q[31:0];
 						27'h014: dip_sw[63:32] <= fifo_q[31:0];
 						27'h018: vertical      <= fifo_q[0];
@@ -438,10 +430,24 @@ module pk_io_psk #(
 		end
 	endfunction
 
+	// Debug Menu: all the games show the developers' full test menu if P1
+	// Button 1 is held when the test menu comes up, so hold it for them for a
+	// few seconds after reset (MAME: 4 s is enough on every set). The menu
+	// acts on presses, so releasing it selects nothing. Service Mode only.
+	reg        dbg_s = 1'b0;
+	reg [29:0] dbg_cnt = 30'd0;
+	always @(posedge clk_sys) begin
+		dbg_s <= dbgmenu_74;         // quasi-static menu value
+		if (cpu_held)                       dbg_cnt <= 30'd0;
+		else if (dbg_cnt < DBG_HOLD_CYCLES) dbg_cnt <= dbg_cnt + 30'd1;
+	end
+	wire        dbg_hold = dbg_s && srv_sync[1] && (dbg_cnt < DBG_HOLD_CYCLES);
+	wire [31:0] dbg_pad  = {27'd0, dbg_hold, 4'd0};   // Button 1
+
 	always @(posedge clk_sys) begin
 		k1_s <= cont1_key;           // slow buttons: one register is enough
 		k2_s <= cont2_key;
-		joystick_0 <= autofire(map_pad(k1_s, srv_sync[1], eff_tate, battle_kroad), af_en, af_off);
+		joystick_0 <= autofire(map_pad(k1_s, srv_sync[1], eff_tate, battle_kroad), af_en, af_off) | dbg_pad;
 		joystick_1 <= autofire(map_pad(k2_s, 1'b0, 2'd0, battle_kroad), af_en, af_off);
 	end
 
