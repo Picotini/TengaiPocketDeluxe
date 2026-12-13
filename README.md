@@ -8,40 +8,56 @@ Based on the [`Psikyo 68k openFPGA core by DanimanX v1.0.1`](https://github.com/
 
 ## Description
 
-This fork aims to bring to this core quality of life improvements, especially when playing shmups on the Analogue Pocket.
+This fork aims to bring quality of life improvements to this core, especially for shmups. Differences with DanimanX v1.0.1 release :
 
 **Controls :**
-- clean inputs : control menu does not bug anymore (8 inputs max as defined in [`Analogue Keycode List`](https://www.analogue.co/developer/docs/openfpga/core-definition-files/input-json))
-- autofire for Button A, with adjustable frequency via the core menu (Off / 15Hz / 20Hz / 30Hz)
-- changed default controls inputs for Gunbird, Samurai Aces, Strikers 1945 and Tengai (B = autofire / A = bomb / R trigger = shot)
-- changed default controls name for Battle K-Road (X = Light Punch / B = Medium Punch / A = Heavy Punch / Y = Light Kick / L = Medium Kick / R = Heavy Kick)
+- clean inputs : Controls menu does not bug anymore (8 inputs max as defined in [`Analogue Keycode List`](https://www.analogue.co/developer/docs/openfpga/core-definition-files/input-json))
+- new autofire input, adjustable via Autofire Frequency in core menu (Off / 15Hz / 20Hz / 30Hz)
+- new default controls for Gunbird, Samurai Aces, Strikers 1945 and Tengai (A = autofire / B = bomb / L and R triggers = shot)
+- direction inputs are rotated when Screen is rotated, but buttons inputs stay the same
+- new input names for Battle K-Road (X = Light Punch / B = Medium Punch / A = Heavy Punch / Y = Light Kick / L = Medium Kick / R = Heavy Kick)
 
 **Folders :**
 - changed plateform's category to "Arcade Multi" since the core launches multiple games
-- re-organised Assets folder with _alternatives\ folder for extra .json
+- re-organised Assets folder with _alternatives\ folder where extra versions .json are located
 
 **Appearance :**
-- changed and conformed icon to [`Analogue Pocket standards`](https://www.analogue.co/developer/docs/openfpga/packaging-a-core#graphical-asset-formats) (thanks to [`agg23 Image Processor`](https://github.com/agg23/Analogue-Pocket-Image-Process))
-- changed image core and conformed it to [`Analogue Pocket standards`](https://www.analogue.co/developer/docs/openfpga/packaging-a-core#graphical-asset-formats) (thanks to [`agg23 Image Processor`](https://github.com/agg23/Analogue-Pocket-Image-Process))
+- new icon conform to [`Analogue Pocket standards`](https://www.analogue.co/developer/docs/openfpga/packaging-a-core#graphical-asset-formats) (thanks to [`agg23 Image Processor`](https://github.com/agg23/Analogue-Pocket-Image-Process))
+- new image core conform to [`Analogue Pocket standards`](https://www.analogue.co/developer/docs/openfpga/packaging-a-core#graphical-asset-formats) (thanks to [`agg23 Image Processor`](https://github.com/agg23/Analogue-Pocket-Image-Process))
 - improved core description
 
 **Display :**
-- added a Rotated Pixel Aspect menu entry for vertical games in Rotated Mode Off: 4:3 (original), 6:5 (larger), 8:7 (larger+)
-- pause game and music when entering menu
-- added an option to display the name of the music currently playing for all games
+- re-arranged Core menu for maximum features and clarity
+- new Display Rotation menu for vertical games : Up 4:3 (Default), Up 6:5 (Larger), Up 8:7 (Larger+), 90 CW (Right) and 90 CCW (Left)
+- entering Analogue Menu now pauses game and music
+- new option Display BGM Title to display current music playing in game
+
+**Debug :**
+- extended service mode with Debug Menu feature (all games) : set Service Mode to "Debug Menu On", then Reset Core, to get the developers' test menu. The core holds P1 Button 1 for the first 4 seconds, which is how the games unlock it (the `.rom` files are not modified). Debug menus documented by [Kuze](https://www.arcade-projects.com/threads/psikyo-debug-mode-unlocks-gunbird-strikers-1945-tengai-samurai-aces-battle-k-road.22199/)
 
 ## To do
 
-- implement Freeplay option (special DIP for all games, all coin DIPs ON for Strikers 1945)
-- implement Movement Boost Cheat (slider x1 x1,1 x1,2 x1,3 x1,4 x1,5 x1,6 x1,7 x1,8 x1,9 x2)
+68k platform :
+- diminish debug time for 3 seconds
+- implement Freeplay option (radio box, x8 DIP SW 1 ON for Freeplay)
+- implement Life Extend option (400k* 600k for Gunbird & Samurai Aces, 600k* 800k for Strikers 1945 & Tengai)
 - implement Pink Bullets Cheat (radio box)
+- implement Display Rank option (based on each game ranking system)
+- implement Movement Boost Cheat (slider x1 x1,1 x1,2 x1,3 x1,4 x1,5 x1,6 x1,7 x1,8 x1,9 x2)
 - implement Bullets Slowdown Cheat (slider x1 x0,9 x0,8 x0,7 x0,6 x0,5 x0,4 x0,3)
 - implement Show Hitbox Cheat (radio box)
-- re-organise Pocket Menu for more clarity
+- implement Stage Select Cheat (from Debug menu)
+
+Game specific :
+- Battle K-Road : define Blood Effects : Off (Default) Handicap Mode : Off (Default) Demo Sounds : On (Default)
+- Battle K-Road : verify correct implementation of Blood Effects (DIP SW 2-5 ON/OFF) and Handicap Mode (DIP SW 2-6 ON/OFF)
+- Strikers 1945 : restore Pilot Reveal Endings for a less censored World version (to look like the Japanese one)
+- Tengai : implement Unlock Hidden Character Cheat (Aine) (arcade cheat code : ↑↑↑ ↓↓↓ ↑↑↑↑↑↑↑ on the "?")
+
+Git issues :
 - clean icon implementation compilation (x2 operations ?)
 - remove unnecessary files from git (banner.png, platform.bin & icon.bin...)
 - inject version variable in code when compiling for automatic versionning
-- implement other useful features
 
 ## Installing
 

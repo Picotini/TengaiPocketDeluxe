@@ -20,7 +20,8 @@
 
 module pk_io_psk #(
 	parameter [31:0] INTERACT_BASE = 32'hF000_0000,
-	parameter [24:0] ADPCMA_BASE   = 25'h0E40000
+	parameter [24:0] ADPCMA_BASE   = 25'h0E40000,
+	parameter [29:0] DBG_HOLD_CYCLES = 30'd343_636_364   // 4 s of clk_sys
 ) (
 	// ---- APF side (clk_74a) ----
 	input  wire        clk_74a,
@@ -35,6 +36,7 @@ module pk_io_psk #(
 	// ---- core side (clk_sys) ----
 	input  wire        clk_sys,
 	input  wire        pll_locked,
+	input  wire        cpu_held,       // the game CPU is being held in reset
 
 	output reg  [31:0] joystick_0 = 32'd0,
 	output reg  [31:0] joystick_1 = 32'd0,
@@ -43,6 +45,7 @@ module pk_io_psk #(
 	output reg  [1:0]  tate_mode = 2'd0,       // 0 = Normal, 1 = TATE CW (rot 180), 2 = TATE CCW (rot 0)
 	output reg  [1:0]  pix_aspect = 2'd0,      // Pixel Aspect (Normal mode only): 0 = 4:3, 1 = 6:5, 2 = 8:7
 	output reg         bgm_title_en = 1'b1,    // Display BGM Title (menu), default on
+	output reg  [5:0]  pink_pal = 6'd0,        // Pink Bullets (menu): 0 = off, n+1 = sprite palette n (0..31)
 	output reg  [1:0]  sdram_cap_sel = 2'd0,   // SDRAM read capture point
 	output reg         dbg_overlay = 1'b0,     // debug tracer overlay (menu)
 	output reg  [1:0]  dbg_src = 2'd0,         // tracer mode: [0] ring, [1] freeze on trigger
@@ -86,6 +89,10 @@ module pk_io_psk #(
 	reg [1:0] affreq_74    = 2'd0;   // 0 = off, 1 = 10 Hz, 2 = 15 Hz, 3 = 30 Hz
 	reg [1:0] pixasp_74    = 2'd0;   // 0 = 4:3 (original), 1 = 6:5, 2 = 8:7
 	reg       bgmt_74      = 1'b1;   // Display BGM Title: 0 = off, 1 = on
+	reg [5:0] pinkpal_74   = 6'd0;   // Pink Bullets: 0 = off, 1..32 = sprite palette 0..31
+	reg [1:0] blood_74     = 2'd0;   // Battle K-Road: 0 = default, 1 = off, 2 = on
+	reg [1:0] handi_74     = 2'd0;   // Battle K-Road: 0 = default, 1 = off, 2 = on
+	reg       dbgmenu_74   = 1'b0;   // Debug Menu: 0 = off, 1 = on
 
 	// list values arrive in either byte order (bridge_endian_little)
 	wire [7:0] wv = bridge_wr_data[7:0] | bridge_wr_data[31:24];
@@ -96,9 +103,15 @@ module pk_io_psk #(
 		else if (bridge_wr) begin
 			case (bridge_addr)
 				INTERACT_BASE + 32'h00: if (wv[0]) reset_tog_74 <= ~reset_tog_74;
-				INTERACT_BASE + 32'h04: service_74 <= wv[0];
+				INTERACT_BASE + 32'h04: begin   // Service Mode: 0 = off, 1 = service, 2 = debug menu
+					service_74 <= (wv[1:0] != 2'd0);
+					dbgmenu_74 <= (wv[1:0] == 2'd2);
+				end
 				INTERACT_BASE + 32'h08: vol_74     <= wv[1:0];
-				INTERACT_BASE + 32'h0C: tate_74    <= wv[1:0];
+				INTERACT_BASE + 32'h0C: begin   // Display Rotation: 0..2 = rotation, 3..4 = aspect
+					tate_74   <= (wv[2:0] == 3'd1 || wv[2:0] == 3'd2) ? wv[1:0] : 2'd0;
+					pixasp_74 <= (wv[2:0] == 3'd3) ? 2'd1 : (wv[2:0] == 3'd4) ? 2'd2 : 2'd0;
+				end
 				INTERACT_BASE + 32'h10: diff_74    <= wv[2:0];
 				INTERACT_BASE + 32'h14: lives_74   <= wv[2:0];
 				INTERACT_BASE + 32'h18: demo_74    <= wv[1:0];
@@ -107,8 +120,10 @@ module pk_io_psk #(
 				INTERACT_BASE + 32'h24: dbgsrc_74  <= wv[1:0];
 				INTERACT_BASE + 32'h28: if (wv[0]) rearm_74 <= ~rearm_74;
 				INTERACT_BASE + 32'h30: affreq_74  <= wv[1:0];
-				INTERACT_BASE + 32'h34: pixasp_74  <= wv[1:0];
 				INTERACT_BASE + 32'h38: bgmt_74    <= wv[0];
+				INTERACT_BASE + 32'h3C: pinkpal_74 <= (wv[5:0] > 6'd32) ? 6'd0 : wv[5:0];
+				INTERACT_BASE + 32'h40: blood_74   <= wv[1:0];
+				INTERACT_BASE + 32'h44: handi_74   <= wv[1:0];
 				default: ;
 			endcase
 		end
@@ -118,17 +133,20 @@ module pk_io_psk #(
 	reg [1:0]  srv_sync = 2'd0;
 	reg [15:0] rst_stretch = 16'd0;
 	reg [2:0]  diff_s = 3'd0, lives_s = 3'd0;
-	reg [1:0]  demo_s = 2'd0;
+	reg [1:0]  demo_s = 2'd0, blood_s = 2'd0, handi_s = 2'd0;
 	always @(posedge clk_sys) begin
 		rst_sync <= {rst_sync[1:0], reset_tog_74};
 		srv_sync <= {srv_sync[0], service_74};
 		diff_s   <= diff_74;      // quasi-static menu values
 		lives_s  <= lives_74;
 		demo_s   <= demo_74;
+		blood_s  <= blood_74;
+		handi_s  <= handi_74;
 		audio_vol <= vol_74;
 		tate_mode <= tate_74;
 		pix_aspect <= pixasp_74;
 		bgm_title_en <= bgmt_74;
+		pink_pal <= pinkpal_74;   // quasi-static menu value
 		sdram_cap_sel <= sdcap_74;
 		dbg_overlay <= dbgovl_74;   // quasi-static; the tracer only needs a level change
 		dbg_src     <= dbgsrc_74;
@@ -300,7 +318,12 @@ module pk_io_psk #(
 	//    Lives (4,2,1,3 = 0..3). A menu value of 0 keeps the .rom default, so
 	//    games with a different layout (Battle K-Road) are untouched as long
 	//    as the menu stays on Default.
+	//    Battle K-Road only: bit4 Blood Effects (On=1), bit5 Handicap Mode
+	//    (On=0).
 	// ---------------------------------------------------------------------
+	// Battle K-Road (fighting game) is the only horizontal game whose board
+	// flags are exactly 0x01.
+	wire battle_kroad = (board_flags == 8'h01) && !vertical;
 	reg [1:0] diff_code, lives_code;
 	always @(*) begin
 		case (diff_s)
@@ -321,6 +344,10 @@ module pk_io_psk #(
 		if (diff_s  != 3'd0) dip_eff[3:2] <= diff_code;
 		if (lives_s != 3'd0) dip_eff[5:4] <= lives_code;
 		if (demo_s  != 2'd0) dip_eff[1]   <= (demo_s == 2'd1);  // Off = 1
+		if (battle_kroad) begin
+			if (blood_s != 2'd0) dip_eff[4] <= (blood_s == 2'd2);  // On = 1
+			if (handi_s != 2'd0) dip_eff[5] <= (handi_s == 2'd1);  // Off = 1
+		end
 	end
 
 	// ---------------------------------------------------------------------
@@ -360,9 +387,9 @@ module pk_io_psk #(
 			map_pad[8] = k[8];           // L  -> Button 5
 			map_pad[9] = k[9];           // R  -> Button 6
 		end else begin                   // shoot'em-ups: three buttons
-			map_pad[4] = k[9] | ((tate != 2'd0) & k[8]); // R (or L in TATE) -> Shot
-			map_pad[5] = k[4];           // A  -> Bomb
-			map_pad[6] = k[5];           // B  -> Autofire
+			map_pad[4] = k[9] | k[8];    // R or L -> Shot 3 / Shot 2
+			map_pad[5] = k[5];           // B  -> Bomb
+			map_pad[6] = k[4];           // A  -> Shot 1 (autofire)
 		end
 		map_pad[10] = k[15] & ~k[14];
 		map_pad[11] = k[14] & ~k[15];
@@ -370,9 +397,7 @@ module pk_io_psk #(
 		map_pad[13] = k[15] & k[14];        // Start + Select
 	endfunction
 
-	// Battle K-Road (fighting game) never gets autofire. It is the only
-	// horizontal game whose board flags are exactly 0x01.
-	wire battle_kroad = (board_flags == 8'h01) && !vertical;
+	// Battle K-Road never gets autofire.
 
 	wire [1:0] eff_tate = vertical ? tate_mode : 2'd0;
 	reg [31:0] k1_s = 32'd0, k2_s = 32'd0;
@@ -386,7 +411,7 @@ module pk_io_psk #(
 	                      (affreq_s == 2'd2) ? 23'd2147727 :   // 20 Hz
 	                                           23'd1431817;    // 30 Hz
 	// the pulse train restarts on each press, so the first shot is immediate
-	wire af_held = k1_s[5] | k2_s[5];
+	wire af_held = k1_s[4] | k2_s[4];
 	always @(posedge clk_sys) begin
 		affreq_s <= affreq_74;       // quasi-static menu value
 		if (affreq_s == 2'd0 || !af_held) begin
@@ -409,10 +434,24 @@ module pk_io_psk #(
 		end
 	endfunction
 
+	// Debug Menu: all the games show the developers' full test menu if P1
+	// Button 1 is held when the test menu comes up, so hold it for them for a
+	// few seconds after reset (MAME: 4 s is enough on every set). The menu
+	// acts on presses, so releasing it selects nothing. Service Mode only.
+	reg        dbg_s = 1'b0;
+	reg [29:0] dbg_cnt = 30'd0;
+	always @(posedge clk_sys) begin
+		dbg_s <= dbgmenu_74;         // quasi-static menu value
+		if (cpu_held)                       dbg_cnt <= 30'd0;
+		else if (dbg_cnt < DBG_HOLD_CYCLES) dbg_cnt <= dbg_cnt + 30'd1;
+	end
+	wire        dbg_hold = dbg_s && srv_sync[1] && (dbg_cnt < DBG_HOLD_CYCLES);
+	wire [31:0] dbg_pad  = {27'd0, dbg_hold, 4'd0};   // Button 1
+
 	always @(posedge clk_sys) begin
 		k1_s <= cont1_key;           // slow buttons: one register is enough
 		k2_s <= cont2_key;
-		joystick_0 <= autofire(map_pad(k1_s, srv_sync[1], eff_tate, battle_kroad), af_en, af_off);
+		joystick_0 <= autofire(map_pad(k1_s, srv_sync[1], eff_tate, battle_kroad), af_en, af_off) | dbg_pad;
 		joystick_1 <= autofire(map_pad(k2_s, 1'b0, 2'd0, battle_kroad), af_en, af_off);
 	end
 

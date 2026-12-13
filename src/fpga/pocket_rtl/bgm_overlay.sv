@@ -1,12 +1,12 @@
 // bgm_overlay: "Display BGM Title" -- shows the name of the music that the 68020
-// just asked the Z80 to play, as an animated 8x8-font overlay.
+// just asked the Z80 to play, as an animated 8x8-font (Press Start 2P) overlay.
 //
 //   [note] Rising Sun              <- icon, space, title (one line)
 //   [note] Player Select /         <- long titles use two lines (split with \n
 //          Name Entry 1               in tools/bgm/bgm_titles.json)
 //
 // Look: no background; glyphs filled with a vertical gradient (white on the
-// top row of each text line down to mid-grey on its bottom row) and a 1 px
+// top row of each text line down to royal blue on its bottom row) and a 1 px
 // black outline (8-neighbourhood).
 //
 // The block sits at the bottom-left of the UPRIGHT game picture: the outline's
@@ -34,7 +34,7 @@
 // through a 7-stage pipeline; the resulting 3-bit column is shifted into a 3
 // column window at the next ce_pix. During pixel m the window therefore holds
 // the columns m+1, m, m-1, and the outputs describe pixel m itself:
-//   ovl_fill : glyph pixel (draw ovl_gray as grey)
+//   ovl_fill : glyph pixel (draw ovl_rgb)
 //   ovl_edge : outline pixel (draw black)
 `default_nettype none
 
@@ -63,7 +63,7 @@ module bgm_overlay #(
 
 	output reg         ovl_fill = 1'b0,
 	output reg         ovl_edge = 1'b0,
-	output reg  [7:0]  ovl_gray = 8'd255
+	output reg  [23:0] ovl_rgb  = 24'hFFFFFF
 );
 
 	localparam integer CELL0 = MARGIN + 1;   // left edge of the first cell (outline sits MARGIN px from the edge)
@@ -310,24 +310,24 @@ module bgm_overlay #(
 		g1 <= g0;  g0 <= col_gr;
 	end
 
-	// grey of the glyph pixel: row 0 of a text line white ... row 7 mid grey
-	function [7:0] grey(input [2:0] r);
+	// colour of the glyph pixel: row 0 of a text line white ... row 7 royal blue (4169E1)
+	function [23:0] grad(input [2:0] r);
 		case (r)
-			3'd0: grey = 8'd255;
-			3'd1: grey = 8'd238;
-			3'd2: grey = 8'd221;
-			3'd3: grey = 8'd204;
-			3'd4: grey = 8'd187;
-			3'd5: grey = 8'd170;
-			3'd6: grey = 8'd153;
-			default: grey = 8'd136;
+			3'd0: grad = 24'hFFFFFF;
+			3'd1: grad = 24'hE4EAFB;
+			3'd2: grad = 24'hC9D4F6;
+			3'd3: grad = 24'hAEBFF2;
+			3'd4: grad = 24'h92A9EE;
+			3'd5: grad = 24'h7794EA;
+			3'd6: grad = 24'h5C7EE5;
+			default: grad = 24'h4169E1;
 		endcase
 	endfunction
 
 	always @(posedge clk) begin
 		ovl_fill <= w1[1];
 		ovl_edge <= (|w0 | |w1 | |w2) & ~w1[1];
-		ovl_gray <= grey(g1);
+		ovl_rgb  <= grad(g1);
 	end
 
 endmodule

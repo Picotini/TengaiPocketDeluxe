@@ -57,16 +57,34 @@ def main():
     pad["mappings"] = (
         [{"id": i, "name": names[i], "key": keys[i]} for i in keys]
         + [m for m in pad["mappings"] if m["id"] >= 10])  # Start, Coin
+    # It also gets its own Core Settings menu: no autofire or rotation (horizontal
+    # game), no Lives (its DIP bits 4-5 are Blood Effects and Handicap Mode).
+    menu = json.load(open(os.path.join(here, "deluxe", "interact.json")))
+    hidden = {3, 6, 20}  # Lives, Screen Rotation, Autofire
+    menu["interact"]["variables"] = [
+        v for v in menu["interact"]["variables"] if v["id"] not in hidden]
+    # Its own DIP switches, listed right after Difficulty (id 2).
+    entries = menu["interact"]["variables"]
+    at = next(i for i, v in enumerate(entries) if v["id"] == 2) + 1
+    entries[at:at] = [
+        {"name": name, "id": num, "type": "list", "enabled": True,
+         "persist": True, "writeonly": True, "address": address,
+         "options": [{"name": n, "value": i}
+                     for i, n in enumerate(("Default", "Off", "On"))],
+         "defaultval": 0}
+        for num, name, address in ((24, "Blood Effects", "0xF0000040"),
+                                   (25, "Handicap Mode", "0xF0000044"))]
     # Found by name in any subfolder; the preset mirrors the game's folder.
     assets = os.path.join(sd, "Assets")
-    presets = os.path.join(sd, "Presets", CORE, "Input")
+    presets = os.path.join(sd, "Presets", CORE)
     for root, _, files in os.walk(os.path.join(assets, "psikyo", CORE)):
         for name in files:
             if name.startswith("Battle K-Road") and name.endswith(".json"):
-                dest = os.path.join(presets, os.path.relpath(root, assets))
-                os.makedirs(dest, exist_ok=True)
-                with open(os.path.join(dest, name), "w") as f:
-                    json.dump(cfg, f, indent=4)
+                for kind, preset in (("Input", cfg), ("Interact", menu)):
+                    dest = os.path.join(presets, kind, os.path.relpath(root, assets))
+                    os.makedirs(dest, exist_ok=True)
+                    with open(os.path.join(dest, name), "w") as f:
+                        json.dump(preset, f, indent=4)
 
     data = open(rbf, "rb").read().translate(REV)
     open(os.path.join(sd, "Cores", CORE, "bitstream.rbf_r"), "wb").write(data)

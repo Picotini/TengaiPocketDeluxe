@@ -61,7 +61,10 @@ module tb_pk_io;
 	reg         ldr_busy = 1'b0;      // driven by the responder model
 	wire        boot_done, fifo_ovf;
 
-	pk_io_psk dut (
+	reg         cpu_held = 1'b0;
+
+	pk_io_psk #(.DBG_HOLD_CYCLES(30'd100)) dut (
+		.cpu_held(cpu_held),
 		.clk_74a(clk_74a),
 		.apf_reset_n(apf_reset_n),
 		.bridge_addr(bridge_addr),
@@ -358,7 +361,7 @@ module tb_pk_io;
 		if (joystick_0[3:0] !== 4'b1000) begin $display("FAIL: Normal Up -> %b", joystick_0[3:0]); errors = errors + 1; end
 		cont1_key = 32'h0000_0100; // APF L1
 		repeat (4) @(posedge clk_sys);
-		if (joystick_0[9:4] !== 6'b010000) begin $display("FAIL: Normal L1 -> %b", joystick_0[9:4]); errors = errors + 1; end
+		if (joystick_0[9:4] !== 6'b000001) begin $display("FAIL: Normal L1 -> %b", joystick_0[9:4]); errors = errors + 1; end
 
 		// Set TATE CW (1) via interact 0xF000000C
 		@(negedge clk_74a);
@@ -380,14 +383,14 @@ module tb_pk_io;
 		cont1_key = 32'h0000_0001; repeat (4) @(posedge clk_sys);
 		if (joystick_0[3:0] !== 4'b0001) begin $display("FAIL: CW Up->Right got %b", joystick_0[3:0]); errors = errors + 1; end
 
-		// TATE CW Triggers: L1->Shot(B1), R1->Bomb(B2), Y->B1, B->B2; P2 unchanged
+		// TATE CW: L1/R1->Shot(B1), A->Bomb(B2), B->autofire on B1; P2 unchanged
 		cont1_key = 32'h0000_0100; cont2_key = 32'h0000_0001; repeat (4) @(posedge clk_sys);
 		if (joystick_0[9:4] !== 6'b000001) begin $display("FAIL: CW L1->Shot got %b", joystick_0[9:4]); errors = errors + 1; end
 		if (joystick_1[3:0] !== 4'b1000)   begin $display("FAIL: CW P2 rotated got %b", joystick_1[3:0]); errors = errors + 1; end
 		cont1_key = 32'h0000_0200; repeat (4) @(posedge clk_sys);
-		if (joystick_0[9:4] !== 6'b000010) begin $display("FAIL: CW R1->Bomb got %b", joystick_0[9:4]); errors = errors + 1; end
-		cont1_key = 32'h0000_00A0; repeat (4) @(posedge clk_sys); // Y + B
-		if (joystick_0[9:4] !== 6'b000011) begin $display("FAIL: CW Y+B got %b", joystick_0[9:4]); errors = errors + 1; end
+		if (joystick_0[9:4] !== 6'b000001) begin $display("FAIL: CW R1->Shot got %b", joystick_0[9:4]); errors = errors + 1; end
+		cont1_key = 32'h0000_0030; repeat (4) @(posedge clk_sys); // A + B
+		if (joystick_0[9:4] !== 6'b000011) begin $display("FAIL: CW A+B got %b", joystick_0[9:4]); errors = errors + 1; end
 
 		// Set TATE CCW (2) via interact 0xF000000C
 		@(negedge clk_74a);
@@ -409,7 +412,7 @@ module tb_pk_io;
 		cont1_key = 32'h0000_0002; repeat (4) @(posedge clk_sys);
 		if (joystick_0[3:0] !== 4'b0001) begin $display("FAIL: CCW Down->Right got %b", joystick_0[3:0]); errors = errors + 1; end
 		cont1_key = 32'h0000_0300; repeat (4) @(posedge clk_sys); // L1 + R1
-		if (joystick_0[9:4] !== 6'b000011) begin $display("FAIL: CCW L1+R1 got %b", joystick_0[9:4]); errors = errors + 1; end
+		if (joystick_0[9:4] !== 6'b000001) begin $display("FAIL: CCW L1+R1 got %b", joystick_0[9:4]); errors = errors + 1; end
 
 		if (errors == 0) $display("PASS: TATE mode CW/CCW D-Pad and L/R trigger remapping");
 
@@ -430,6 +433,28 @@ module tb_pk_io;
 		repeat (6) @(posedge clk_sys);
 		if (bgm_title_en === 1'b1) $display("PASS: bgm_title_en on");
 		else begin $display("FAIL: bgm_title_en on == %b", bgm_title_en); errors = errors + 1; end
+
+		// ---- (g) Debug Menu: hold Button 1 after reset, Service Mode only
+		cont1_key = 32'd0; cont2_key = 32'd0;
+		@(negedge clk_74a);
+		bridge_addr = 32'hF000_0004; bridge_wr_data = 32'h0000_0001; bridge_wr = 1'b1;
+		@(negedge clk_74a);
+		bridge_wr = 1'b0;
+		cpu_held = 1'b1; repeat (10) @(posedge clk_sys); cpu_held = 1'b0;
+		repeat (10) @(posedge clk_sys);
+		if (joystick_0[4] === 1'b0) $display("PASS: no Button 1 hold in plain Service Mode");
+		else begin $display("FAIL: Button 1 pressed in plain Service Mode"); errors = errors + 1; end
+		@(negedge clk_74a);
+		bridge_addr = 32'hF000_0004; bridge_wr_data = 32'h0000_0002; bridge_wr = 1'b1;
+		@(negedge clk_74a);
+		bridge_wr = 1'b0;
+		cpu_held = 1'b1; repeat (10) @(posedge clk_sys); cpu_held = 1'b0;
+		repeat (50) @(posedge clk_sys);
+		if (joystick_0[4] === 1'b1 && joystick_1[4] === 1'b0) $display("PASS: Debug Menu holds P1 Button 1 after reset");
+		else begin $display("FAIL: Debug Menu hold P1=%b P2=%b", joystick_0[4], joystick_1[4]); errors = errors + 1; end
+		repeat (100) @(posedge clk_sys);
+		if (joystick_0[4] === 1'b0) $display("PASS: Debug Menu releases Button 1");
+		else begin $display("FAIL: Debug Menu never releases Button 1"); errors = errors + 1; end
 
 		if (errors == 0) $display("ALL PASS");
 		else             $display("TESTS FAILED");

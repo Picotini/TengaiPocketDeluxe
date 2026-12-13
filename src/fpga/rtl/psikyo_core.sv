@@ -126,6 +126,7 @@ module psikyo_core #(
 	// is otherwise guesswork once sprites and tilemaps overlap.
 	//   [0] sprites  [1] tilemap layer 0  [2] tilemap layer 1
 	input  logic [2:0]  dbg_render_dis,
+	input  logic [5:0]  pink_pal,      // Pink Bullets: 0 = off, n+1 = sprite palette n
 	// Freeze the main CPU, so a frame can be captured and compared against a
 	// MAME dump of the same moment without the game advancing underneath it.
 	input  logic         pause,
@@ -1191,9 +1192,23 @@ module psikyo_core #(
 	// hcnt is current for the whole 12-clock ce_pix period this pixel's
 	// palette read completes in, so the combinational mask is aligned
 	// with the data it masks.
-	always_ff @(posedge clk) comp_sprite_sel_d <= comp_sprite_sel;
+	//
+	// Pink Bullets (menu): any sprite pixel whose palette (sprite colour
+	// field 0..31) equals the selected one is replaced by flat pink FF52DE
+	// (xRGB_555: R=31 G=10 B=27). Used to find which palette the enemy
+	// bullets use in each game. sp_color_d is registered together with
+	// comp_sprite_sel_d so it stays aligned with the palette read.
+	localparam logic [14:0] PINK_RGB = {5'd31, 5'd10, 5'd27};
+	logic [4:0] sp_color_d;
+	always_ff @(posedge clk) begin
+		comp_sprite_sel_d <= comp_sprite_sel;
+		sp_color_d        <= pal_s_addr[8:4];
+	end
+	// pink_pal is 0 (off) or 1..32 (palette 0..31), clamped in pk_io_psk
+	wire pink_hit = (pink_pal != 6'd0) && (sp_color_d == pink_pal[4:0] - 5'd1);
 	assign rgb = (hcnt == 9'd0 || hcnt == 9'd319) ? 15'd0
-			   : comp_sprite_sel_d ? pal_s_data[14:0] : pal_data[14:0];
+			   : comp_sprite_sel_d ? (pink_hit ? PINK_RGB : pal_s_data[14:0])
+			                       : pal_data[14:0];
 
 
 	// ---- debug tracer (two buffers, no source selection) ------------------

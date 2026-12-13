@@ -1,6 +1,6 @@
 // tb_bgm_overlay: drives bgm_overlay with the real 456x262 raster (one pixel
 // every 12 clk, like clk_sys / ce_pix), sends sound-latch commands and dumps
-// selected frames as one byte per raw pixel (0 = none, 1 = outline, >= 136 = glyph grey level) for
+// selected frames as one byte per raw pixel (0 = none, 1 = outline, >= 65 = glyph red level) for
 // sim/bgm_overlay_tb/check.py, which rotates them upright and checks them.
 //
 // Scenarios (+SCEN=n; frame numbers count vblank rising edges after reset):
@@ -28,13 +28,13 @@ module tb_bgm_overlay;
 	logic [8:0] x = 0, y = 0;
 	logic vblank = 0;
 	wire ovl_fill, ovl_edge;
-	wire [7:0] ovl_gray;
+	wire [23:0] ovl_rgb;
 	wire ce_pix = (sub == 11);
 
 	bgm_overlay #(.VERT_ORIENT(VERT_ORIENT)) dut (
 		.clk(clk), .ce_pix(ce_pix), .reset(reset), .pause(pause), .enable(enable), .game(game),
 		.vertical(vertical), .cmd_wr(cmd_wr), .cmd(cmd), .x(x), .y(y),
-		.vblank(vblank), .ovl_fill(ovl_fill), .ovl_edge(ovl_edge), .ovl_gray(ovl_gray));
+		.vblank(vblank), .ovl_fill(ovl_fill), .ovl_edge(ovl_edge), .ovl_rgb(ovl_rgb));
 
 	integer frame = 0, cyc = 0, fd = 0;
 	string outdir;
@@ -98,7 +98,7 @@ module tb_bgm_overlay;
 	byte fbuf [0:320*224-1];
 	bit  frame_any;
 	always @(posedge clk) if (sub == 11 && x < 320 && y < 224) begin
-		fbuf[y*320 + x] = ovl_fill ? ovl_gray : ovl_edge ? 8'd1 : 8'd0;
+		fbuf[y*320 + x] = ovl_fill ? ovl_rgb[23:16] : ovl_edge ? 8'd1 : 8'd0;
 		if (ovl_fill | ovl_edge) frame_any = 1;
 	end
 
