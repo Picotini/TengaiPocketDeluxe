@@ -103,7 +103,10 @@ module pk_io_psk #(
 		else if (bridge_wr) begin
 			case (bridge_addr)
 				INTERACT_BASE + 32'h00: if (wv[0]) reset_tog_74 <= ~reset_tog_74;
-				INTERACT_BASE + 32'h04: service_74 <= wv[0];
+				INTERACT_BASE + 32'h04: begin   // Service Mode: 0 = off, 1 = service, 2 = debug menu
+					service_74 <= (wv[1:0] != 2'd0);
+					dbgmenu_74 <= (wv[1:0] == 2'd2);
+				end
 				INTERACT_BASE + 32'h08: vol_74     <= wv[1:0];
 				INTERACT_BASE + 32'h0C: begin   // Display Rotation: 0..2 = rotation, 3..4 = aspect
 					tate_74   <= (wv[2:0] == 3'd1 || wv[2:0] == 3'd2) ? wv[1:0] : 2'd0;
@@ -121,7 +124,6 @@ module pk_io_psk #(
 				INTERACT_BASE + 32'h3C: pinkpal_74 <= (wv[5:0] > 6'd32) ? 6'd0 : wv[5:0];
 				INTERACT_BASE + 32'h40: blood_74   <= wv[1:0];
 				INTERACT_BASE + 32'h44: handi_74   <= wv[1:0];
-				INTERACT_BASE + 32'h48: dbgmenu_74 <= wv[0];
 				default: ;
 			endcase
 		end

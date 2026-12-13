@@ -32,7 +32,7 @@ This fork aims to bring quality of life improvements, especially when playing sh
 - new option Display BGM Title to display current music playing in game
 
 **Debug :**
-- extended service mode with Debug Menu feature (all games) : go into Service Mode, Reset Core, to get the developers' test menu. The core holds P1 Button 1 for the first 4 seconds, which is how the games unlock it (the `.rom` files are not modified). Debug menus documented by [Kuze](https://www.arcade-projects.com/threads/psikyo-debug-mode-unlocks-gunbird-strikers-1945-tengai-samurai-aces-battle-k-road.22199/)
+- extended service mode with Debug Menu feature (all games) : set Service Mode to "Debug Menu On", then Reset Core, to get the developers' test menu. The core holds P1 Button 1 for the first 4 seconds, which is how the games unlock it (the `.rom` files are not modified). Debug menus documented by [Kuze](https://www.arcade-projects.com/threads/psikyo-debug-mode-unlocks-gunbird-strikers-1945-tengai-samurai-aces-battle-k-road.22199/)
 
 ## To do
 

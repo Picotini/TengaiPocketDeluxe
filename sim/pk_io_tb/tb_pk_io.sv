@@ -437,15 +437,15 @@ module tb_pk_io;
 		// ---- (g) Debug Menu: hold Button 1 after reset, Service Mode only
 		cont1_key = 32'd0; cont2_key = 32'd0;
 		@(negedge clk_74a);
-		bridge_addr = 32'hF000_0048; bridge_wr_data = 32'h0000_0001; bridge_wr = 1'b1;
+		bridge_addr = 32'hF000_0004; bridge_wr_data = 32'h0000_0001; bridge_wr = 1'b1;
 		@(negedge clk_74a);
 		bridge_wr = 1'b0;
 		cpu_held = 1'b1; repeat (10) @(posedge clk_sys); cpu_held = 1'b0;
 		repeat (10) @(posedge clk_sys);
-		if (joystick_0[4] === 1'b0) $display("PASS: Debug Menu idle without Service Mode");
-		else begin $display("FAIL: Debug Menu pressed without Service Mode"); errors = errors + 1; end
+		if (joystick_0[4] === 1'b0) $display("PASS: no Button 1 hold in plain Service Mode");
+		else begin $display("FAIL: Button 1 pressed in plain Service Mode"); errors = errors + 1; end
 		@(negedge clk_74a);
-		bridge_addr = 32'hF000_0004; bridge_wr_data = 32'h0000_0001; bridge_wr = 1'b1;
+		bridge_addr = 32'hF000_0004; bridge_wr_data = 32'h0000_0002; bridge_wr = 1'b1;
 		@(negedge clk_74a);
 		bridge_wr = 1'b0;
 		cpu_held = 1'b1; repeat (10) @(posedge clk_sys); cpu_held = 1'b0;
