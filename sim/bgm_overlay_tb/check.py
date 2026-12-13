@@ -4,7 +4,7 @@
 usage: check.py DUMP_DIR --scen N [--png OUT_DIR]
 
 Dump format: one byte per RAW pixel of the 320x224 frame: 0 none, 1 outline,
->= 136 glyph grey level. For the vertical games the raw frame is turned a
+>= 65 glyph red level. For the vertical games the raw frame is turned a
 quarter; upright(u, v) = raw(x = 319 - v, y = u) (inverse of VERT_ORIENT = 0).
 The model draws the title text with the same font, 1 px outline (8-neighbourhood),
 row gradient and margins, in the upright frame, and compares pixel for pixel.
@@ -18,7 +18,7 @@ from PIL import Image
 
 here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(here, '..', '..', 'tools', 'bgm'))
-from font8x8_basic import FONT8X8_BASIC  # noqa: E402
+from font_pressstart2p import FONT_PS2P  # noqa: E402
 import gen_bgm_data  # noqa: E402
 
 d = sys.argv[1]
@@ -27,8 +27,8 @@ png = sys.argv[sys.argv.index('--png') + 1] if '--png' in sys.argv else None
 
 MARGIN = 2
 W, H = 224, 320       # upright frame; 320 x 224 for the horizontal games (scenario 3)
-GREY = [255, 238, 221, 204, 187, 170, 153, 136]
-FONT = [list(r) for r in FONT8X8_BASIC]
+GREY = [255, 228, 201, 174, 146, 119, 92, 65]  # red channel of the white -> royal blue gradient
+FONT = [list(r) for r in FONT_PS2P]
 FONT[0x7F] = gen_bgm_data.load_icon()
 TITLES = {}
 for g in json.load(open(os.path.join(here, '..', '..', 'tools', 'bgm', 'bgm_titles.json')))['games']:
