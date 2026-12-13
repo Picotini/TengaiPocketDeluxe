@@ -411,7 +411,7 @@ module pk_io_psk #(
 	                      (affreq_s == 2'd2) ? 23'd2147727 :   // 20 Hz
 	                                           23'd1431817;    // 30 Hz
 	// the pulse train restarts on each press, so the first shot is immediate
-	wire af_held = k1_s[5] | k2_s[5];
+	wire af_held = k1_s[4] | k2_s[4];
 	always @(posedge clk_sys) begin
 		affreq_s <= affreq_74;       // quasi-static menu value
 		if (affreq_s == 2'd0 || !af_held) begin
