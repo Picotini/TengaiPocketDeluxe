@@ -36,6 +36,9 @@ This fork aims to bring quality of life improvements, especially when playing sh
 
 ## To do
 
+- invert B and A Button inputs for commodity
+- re-organise Pocket Menu for more clarity, try to merge certain entries (in order to stay in the limit of 16 entries)
+- remove "Default" in various menu entries and replace by : Difficulty > Normal (Default), Lives > 3 (Default), Demo Sounds > Off (Default)
 - implement Freeplay option (radio box, all coin DIPs ON for Freeplay)
 - implement Bonus Life option (400k* 600k for Gunbird & Samurai Aces, 600k* 800k for Strikers 1945 & Tengai)
 - implement Movement Boost Cheat (slider x1 x1,1 x1,2 x1,3 x1,4 x1,5 x1,6 x1,7 x1,8 x1,9 x2)
@@ -44,8 +47,6 @@ This fork aims to bring quality of life improvements, especially when playing sh
 - implement Show Hitbox Cheat (radio box)
 - implement Stage Select Cheat (arcade cheat code)
 - implement Unlock Hidden Character Cheat (Aine) for Tengai (arcade cheat code : ↑↑↑ ↓↓↓ ↑↑↑↑↑↑↑ on the "?")
-- remove "Default" in various menu entries and replace by : Difficulty > Normal (Default), Lives > 3 (Default), Demo Sounds > Off (Default)
-- re-organise Pocket Menu for more clarity, try to merge certain entries (in order to stay in the limit of 16 entries)
 - clean icon implementation compilation (x2 operations ?)
 - remove unnecessary files from git (banner.png, platform.bin & icon.bin...)
 - inject version variable in code when compiling for automatic versionning
