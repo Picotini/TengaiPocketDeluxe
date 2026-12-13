@@ -48,6 +48,10 @@ module sprite_line_engine (
 	input  logic trans_pen0,
 	input  logic trans_pen15,
 
+	// Pink test (CHR): 0 = off, 1 = match the sprite record code,
+	// 2 = match the tile code read from the spritelut
+	input  logic [1:0]  chr_mode,
+
 	// compact table ports (sprite_line_list, 1-cycle sync reads)
 	output logic [9:0]  scan_addr,
 	input  logic [17:0] scan_ytest,    // { y_top[9:0] signed, span_y[7:0] }
@@ -72,8 +76,15 @@ module sprite_line_engine (
 	output logic [8:0]  fb_x,
 	output logic [3:0]  fb_pixel,
 	output logic [4:0]  fb_color,
-	output logic [1:0]  fb_priority
+	output logic [1:0]  fb_priority,
+	output logic         fb_mark       // pixel belongs to a matched CHR
 );
+
+	// Samurai Aces: CHR numbers read in the debug menu for the bullets
+	localparam logic [16:0] CHR_FIRST = 17'h00209;
+	localparam logic [16:0] CHR_LAST  = 17'h00225;
+
+	logic code_hit, tile_hit;   // registered per sprite / per tile
 
 	logic [7:0] line_r;   // the line being rendered
 
@@ -237,6 +248,7 @@ module sprite_line_engine (
 	logic [8:0]  pe_x;
 	logic [4:0]  pe_color;
 	logic [1:0]  pe_prio;
+	logic        pe_mark;
 	logic [3:0]  pe_pixel;
 	assign pe_pixel = row_pixel[pe_src];
 	wire pe_opaque = !((pe_pixel == 4'd0 && trans_pen0) || (pe_pixel == 4'd15 && trans_pen15));
@@ -319,6 +331,7 @@ module sprite_line_engine (
 				fb_pixel    <= pe_pixel;
 				fb_color    <= pe_color;
 				fb_priority <= pe_prio;
+				fb_mark     <= pe_mark;
 			end
 
 			if (line_tick && state != S_IDLE) begin
@@ -392,6 +405,7 @@ module sprite_line_engine (
 						a_color       <= rd_color;
 						a_priority    <= rd_priority_field;
 						a_code        <= rd_code;
+						code_hit      <= (rd_code >= CHR_FIRST) && (rd_code <= CHR_LAST);
 						a_x_adj       <= pt_x_adj;
 						a_y_adj       <= pt_y_adj;
 						a_zoom_x_t    <= pt_zoom_x_t;
@@ -444,6 +458,7 @@ module sprite_line_engine (
 					S_LUT_WAIT: begin
 						if (lut_valid) begin
 							tile_code_r <= lut_data;
+							tile_hit    <= ({1'b0, lut_data} >= CHR_FIRST) && ({1'b0, lut_data} <= CHR_LAST);
 							lut_req      <= 1'b0;
 							gfxrom_req  <= 1'b1;
 							state         <= S_ROW_WAIT;
@@ -473,6 +488,7 @@ module sprite_line_engine (
 						pe_x      <= screen_x_full[8:0];
 						pe_color  <= a_color;
 						pe_prio   <= a_priority;
+						pe_mark   <= (chr_mode == 2'd1 && code_hit) || (chr_mode == 2'd2 && tile_hit);
 
 						if ({1'b0, dst_col} != a_dst_size_x - 5'd1) begin
 							dst_col <= dst_col + 4'd1;

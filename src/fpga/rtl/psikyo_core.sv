@@ -127,6 +127,7 @@ module psikyo_core #(
 	//   [0] sprites  [1] tilemap layer 0  [2] tilemap layer 1
 	input  logic [2:0]  dbg_render_dis,
 	input  logic [5:0]  pink_pal,      // Pink Bullets: 0 = off, n+1 = sprite palette n
+	input  logic [1:0]  chr_mode,      // Pink test: 0 = off, 1 = sprite code, 2 = tile code
 	// Freeze the main CPU, so a frame can be captured and compared against a
 	// MAME dump of the same moment without the game advancing underneath it.
 	input  logic         pause,
@@ -1033,6 +1034,7 @@ module psikyo_core #(
 	logic [3:0]  le_fb_pixel;
 	logic [4:0]  le_fb_color;
 	logic [1:0]  le_fb_priority;
+	logic        le_fb_mark, sp_mark;
 
 	sprite_line_engine u_sprite_line (
 		.clk(clk), .reset(reset),
@@ -1046,7 +1048,8 @@ module psikyo_core #(
 		.gfxrom_req(sp_gfxrom_req), .gfxrom_addr(sp_gfxrom_addr),
 		.gfxrom_valid(sp_gfxrom_valid), .gfxrom_data(sp_gfxrom_data),
 		.fb_we(le_fb_we), .fb_x(le_fb_x),
-		.fb_pixel(le_fb_pixel), .fb_color(le_fb_color), .fb_priority(le_fb_priority)
+		.fb_pixel(le_fb_pixel), .fb_color(le_fb_color), .fb_priority(le_fb_priority),
+		.chr_mode(chr_mode), .fb_mark(le_fb_mark)
 	);
 
 	logic         sp_present;
@@ -1058,10 +1061,10 @@ module psikyo_core #(
 		.clk(clk), .reset(reset),
 		.line_start(line_start), .ready(lb_ready),
 		.we(le_fb_we), .wx(le_fb_x),
-		.wpixel(le_fb_pixel), .wcolor(le_fb_color), .wpriority(le_fb_priority),
+		.wpixel(le_fb_pixel), .wcolor(le_fb_color), .wpriority(le_fb_priority), .wmark(le_fb_mark),
 		.rx(hcnt),
 		.rd_present(sp_present), .rd_pixel(sp_pixel),
-		.rd_color(sp_color), .rd_priority(sp_priority)
+		.rd_color(sp_color), .rd_priority(sp_priority), .rd_mark(sp_mark)
 	);
 
 	// ---- instrumentation ----
@@ -1200,14 +1203,16 @@ module psikyo_core #(
 	// comp_sprite_sel_d so it stays aligned with the palette read.
 	localparam logic [14:0] PINK_RGB = {5'd31, 5'd10, 5'd27};
 	logic [4:0] sp_color_d;
+	logic       sp_mark_d;   // Pink test (CHR), set by the sprite engine
 	always_ff @(posedge clk) begin
 		comp_sprite_sel_d <= comp_sprite_sel;
 		sp_color_d        <= pal_s_addr[8:4];
+		sp_mark_d         <= sp_mark;
 	end
 	// pink_pal is 0 (off) or 1..32 (palette 0..31), clamped in pk_io_psk
 	wire pink_hit = (pink_pal != 6'd0) && (sp_color_d == pink_pal[4:0] - 5'd1);
 	assign rgb = (hcnt == 9'd0 || hcnt == 9'd319) ? 15'd0
-			   : comp_sprite_sel_d ? (pink_hit ? PINK_RGB : pal_s_data[14:0])
+			   : comp_sprite_sel_d ? ((pink_hit || sp_mark_d) ? PINK_RGB : pal_s_data[14:0])
 			                       : pal_data[14:0];
 
 

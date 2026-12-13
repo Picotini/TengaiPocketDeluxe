@@ -39,21 +39,23 @@ module sprite_line_buffer (
     input  logic [3:0]  wpixel,
     input  logic [4:0]  wcolor,
     input  logic [1:0]  wpriority,
+    input  logic        wmark,
 
     // read port -- compositor, displaying the CURRENT line
     input  logic [8:0]  rx,
     output logic        rd_present,
     output logic [3:0]  rd_pixel,
     output logic [4:0]  rd_color,
-    output logic [1:0]  rd_priority
+    output logic [1:0]  rd_priority,
+    output logic        rd_mark
 );
 
     localparam int W = 320;
 
-    // packed entry: {present(1), pixel(4), color(5), priority(2)} = 12 bits,
-    // same layout sprite_frame_buffer used.
-    logic [11:0] mem_a [0:W-1];
-    logic [11:0] mem_b [0:W-1];
+    // packed entry: {mark(1), present(1), pixel(4), color(5), priority(2)}
+    // = 13 bits; the low 12 are the layout sprite_frame_buffer used.
+    logic [12:0] mem_a [0:W-1];
+    logic [12:0] mem_b [0:W-1];
 
     logic bank;            // 0: A renders, B displays. 1: reversed.
     logic [8:0] clr_addr;
@@ -67,15 +69,15 @@ module sprite_line_buffer (
     // rendering -- so one write port each is enough.
     logic        wr_en;
     logic [8:0]  wr_addr;
-    logic [11:0] wr_data;
+    logic [12:0] wr_data;
 
     assign wr_en   = clearing ? 1'b1        : we;
     assign wr_addr = clearing ? clr_addr    : wx;
-    assign wr_data = clearing ? 12'd0       : {1'b1, wpixel, wcolor, wpriority};
+    assign wr_data = clearing ? 13'd0       : {wmark, 1'b1, wpixel, wcolor, wpriority};
 
     wire a_is_render = (bank == 1'b0);
 
-    logic [11:0] a_rd, b_rd;
+    logic [12:0] a_rd, b_rd;
     always_ff @(posedge clk) begin
         if (wr_en &&  a_is_render) mem_a[wr_addr] <= wr_data;
         a_rd <= mem_a[rx];
@@ -88,13 +90,14 @@ module sprite_line_buffer (
     // Display reads the bank that is NOT being rendered. bank_d matches the
     // one-cycle latency of the registered reads above.
     logic bank_d;
-    logic [11:0] rd_word;
+    logic [12:0] rd_word;
     assign rd_word = (bank_d == 1'b0) ? b_rd : a_rd;
 
     assign rd_present  = rd_word[11];
     assign rd_pixel     = rd_word[10:7];
     assign rd_color     = rd_word[6:2];
     assign rd_priority = rd_word[1:0];
+    assign rd_mark     = rd_word[12];
 
     always_ff @(posedge clk or posedge reset) begin
         if (reset) begin

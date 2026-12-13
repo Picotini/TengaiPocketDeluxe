@@ -46,6 +46,7 @@ module pk_io_psk #(
 	output reg  [1:0]  pix_aspect = 2'd0,      // Pixel Aspect (Normal mode only): 0 = 4:3, 1 = 6:5, 2 = 8:7
 	output reg         bgm_title_en = 1'b1,    // Display BGM Title (menu), default on
 	output reg  [5:0]  pink_pal = 6'd0,        // Pink Bullets (menu): 0 = off, n+1 = sprite palette n (0..31)
+	output reg  [1:0]  chr_mode = 2'd0,        // Pink test (menu): 0 = off, 1 = sprite code, 2 = tile code
 	output reg  [1:0]  sdram_cap_sel = 2'd0,   // SDRAM read capture point
 	output reg         dbg_overlay = 1'b0,     // debug tracer overlay (menu)
 	output reg  [1:0]  dbg_src = 2'd0,         // tracer mode: [0] ring, [1] freeze on trigger
@@ -90,6 +91,7 @@ module pk_io_psk #(
 	reg [1:0] pixasp_74    = 2'd0;   // 0 = 4:3 (original), 1 = 6:5, 2 = 8:7
 	reg       bgmt_74      = 1'b1;   // Display BGM Title: 0 = off, 1 = on
 	reg [5:0] pinkpal_74   = 6'd0;   // Pink Bullets: 0 = off, 1..32 = sprite palette 0..31
+	reg [1:0] chrmode_74   = 2'd0;   // Pink test: 0 = off, 1 = sprite code, 2 = tile code
 	reg [1:0] blood_74     = 2'd0;   // Battle K-Road: 0 = default, 1 = off, 2 = on
 	reg [1:0] handi_74     = 2'd0;   // Battle K-Road: 0 = default, 1 = off, 2 = on
 	reg       dbgmenu_74   = 1'b0;   // Debug Menu: 0 = off, 1 = on
@@ -124,6 +126,7 @@ module pk_io_psk #(
 				INTERACT_BASE + 32'h3C: pinkpal_74 <= (wv[5:0] > 6'd32) ? 6'd0 : wv[5:0];
 				INTERACT_BASE + 32'h40: blood_74   <= wv[1:0];
 				INTERACT_BASE + 32'h44: handi_74   <= wv[1:0];
+				INTERACT_BASE + 32'h48: chrmode_74 <= wv[1:0];
 				default: ;
 			endcase
 		end
@@ -147,6 +150,7 @@ module pk_io_psk #(
 		pix_aspect <= pixasp_74;
 		bgm_title_en <= bgmt_74;
 		pink_pal <= pinkpal_74;   // quasi-static menu value
+		chr_mode <= chrmode_74;
 		sdram_cap_sel <= sdcap_74;
 		dbg_overlay <= dbgovl_74;   // quasi-static; the tracer only needs a level change
 		dbg_src     <= dbgsrc_74;

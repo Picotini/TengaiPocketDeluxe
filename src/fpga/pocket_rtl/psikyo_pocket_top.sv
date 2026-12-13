@@ -98,6 +98,7 @@ module psikyo_pocket_top (
 	wire [1:0]  pix_aspect;
 	wire        bgm_title_en;
 	wire [5:0]  pink_pal;
+	wire [1:0]  chr_mode;
 	wire        cpu_held;                 // assigned in section 4
 	wire [1:0]  sdram_cap_sel;
 	wire        dbg_overlay, dbg_rearm;
@@ -120,7 +121,7 @@ module psikyo_pocket_top (
 		.clk_sys(clk_sys), .pll_locked(pll_locked), .cpu_held(cpu_held),
 		.joystick_0(joystick_0), .joystick_1(joystick_1),
 		.core_reset_btn(core_reset_btn), .audio_vol(audio_vol), .tate_mode(tate_mode), .pix_aspect(pix_aspect),
-		.bgm_title_en(bgm_title_en), .pink_pal(pink_pal),
+		.bgm_title_en(bgm_title_en), .pink_pal(pink_pal), .chr_mode(chr_mode),
 		.sdram_cap_sel(sdram_cap_sel),
 		.dbg_overlay(dbg_overlay), .dbg_src(dbg_src), .dbg_rearm(dbg_rearm),
 		.board_flags(mod_board), .vertical(vertical), .dip_sw(dip_rom), .dip_eff(dip_sw),
@@ -239,7 +240,7 @@ module psikyo_pocket_top (
 		.hcnt(hcnt), .vcnt(vcnt), .hblank(hblank), .vblank(vblank),
 		.hsync(hsync), .vsync(vsync), .rgb(rgb),
 
-		.dbg_overlay(dbg_overlay), .dbg_render_dis(3'd0), .pause(pause), .pink_pal(pink_pal),
+		.dbg_overlay(dbg_overlay), .dbg_render_dis(3'd0), .pause(pause), .pink_pal(pink_pal), .chr_mode(chr_mode),
 		.hs_address(17'd0), .hs_data_in(8'd0), .hs_data_out(),
 		.hs_read(1'b0), .hs_write(1'b0),
 		.snd_irq_en(1'b1), .dbg_src(dbg_src), .dbg_window(4'd0), .dbg_rearm(dbg_rearm),
