@@ -47,8 +47,9 @@ This fork aims to bring quality of life improvements, especially when playing sh
 - implement Stage Select Cheat (from Debug menu)
 
 Game specific :
-- Tengai : implement Unlock Hidden Character Cheat (Aine) (arcade cheat code : ↑↑↑ ↓↓↓ ↑↑↑↑↑↑↑ on the "?")
+- Battle K-Road : define Blood Effects : Off (Default) Handicap Mode : Off (Default) Demo Sounds : On (Default)
 - Strikers 1945 : restore Pilot Reveal Endings for a less censored World version (to look like the Japanese one)
+- Tengai : implement Unlock Hidden Character Cheat (Aine) (arcade cheat code : ↑↑↑ ↓↓↓ ↑↑↑↑↑↑↑ on the "?")
 
 Git issues :
 - clean icon implementation compilation (x2 operations ?)
