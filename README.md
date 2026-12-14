@@ -30,20 +30,19 @@ This fork aims to bring quality of life improvements to this core, especially fo
 - re-arranged Core menu for maximum features and clarity
 - new Display Rotation menu for vertical games : Up 4:3 (Default), Up 6:5 (Larger), Up 8:7 (Larger+), 90 CW (Right) and 90 CCW (Left)
 - entering Analogue Menu now pauses game and music
-- new option Display BGM Title to display current music playing in game
+- new Display Rank menu : displays player's current rank. Thanks to [barbudreadmon]([https://github.com/finalburnneo/FBNeo-cheats/blob/master/cheats/gunbird.ini](https://github.com/finalburnneo/FBNeo-cheats/tree/master/cheats) for documenting cheatcodes for Samurai Aces, Gunbird and Strikers 1945 with memory codes
+- new Display BGM Title menu : displays current music playing in game
 
-**Debug :**
-- extended service mode with Debug Menu feature (all games) : set Service Mode to "Debug Menu On", then Reset Core, to get the developers' test menu. The core holds P1 Button 1 for the first 4 seconds, which is how the games unlock it (the `.rom` files are not modified). Debug menus documented by [Kuze](https://www.arcade-projects.com/threads/psikyo-debug-mode-unlocks-gunbird-strikers-1945-tengai-samurai-aces-battle-k-road.22199/)
+**System :**
+- new Service Mode menu : Off (Default), Service Mode On and Debug Menu. Set Service Mode to "Debug Menu On" and Reset Core to get the developers' test menu. The core holds P1 Button 1 for the first 3 seconds, which is how the games unlock it. Debug menus documented by [Kuze](https://www.arcade-projects.com/threads/psikyo-debug-mode-unlocks-gunbird-strikers-1945-tengai-samurai-aces-battle-k-road.22199/)
+- new Freeplay mode (DIP SW 1 [1]~[8] are ON, like documented on the operator's manual for each game)
 
 ## To do
 
 68k platform :
-- diminish debug time for 3 seconds
 - make BGM text appear from Right
-- implement Freeplay option (radio box, x8 DIP SW 1 ON for Freeplay)
 - implement Life Extend option (400k* 600k for Gunbird & Samurai Aces, 600k* 800k for Strikers 1945 & Tengai)
 - implement Pink Bullets Cheat (radio box)
-- implement Display Rank option (based on each game ranking system)
 - implement Movement Boost Cheat (slider x1 x1,1 x1,2 x1,3 x1,4 x1,5 x1,6 x1,7 x1,8 x1,9 x2)
 - implement Bullets Slowdown Cheat (slider x1 x0,9 x0,8 x0,7 x0,6 x0,5 x0,4 x0,3)
 - implement Show Hitbox Cheat (radio box)
