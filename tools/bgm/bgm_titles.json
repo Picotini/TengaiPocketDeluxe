@@ -43,7 +43,7 @@
         {"cmd": "0x2D", "title": "Sky Castle 7",                    "artist": "Kouji Murata"},
         {"cmd": "0x2E", "title": "Sky Castle 8",                    "artist": "Kouji Murata"},
         {"cmd": "0x2F", "title": "Sky Castle 9",                    "artist": "Kouji Murata"},
-        {"cmd": "0x30", "title": "Sea of Clouds 2",                 "artist": "Kouji Murata"},
+        {"cmd": "0x30", "title": "Sea of Clouds (Title)",           "artist": "Kouji Murata"},
         {"cmd": "0x31", "title": "Player Select /\nName Entry",     "artist": "Kouji Murata"},
         {"cmd": "0x32", "title": "Ending Normal",                   "artist": "Kouji Murata"},
         {"cmd": "0x33", "title": "Ending Normal 2",                 "artist": "Kouji Murata"},
