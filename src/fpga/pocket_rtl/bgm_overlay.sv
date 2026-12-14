@@ -5,15 +5,16 @@
 //   [note] Player Select /         <- long titles use two lines (split with \n
 //          Name Entry 1               in tools/bgm/bgm_titles.json)
 //
-// Look: no background; glyphs filled with a vertical gradient (white on the
-// top row of each text line down to royal blue on its bottom row) and a 1 px
-// black outline (8-neighbourhood).
+// Look: no background; glyphs filled with a vertical gradient (one colour per
+// glyph row) and a 1 px outline (8-neighbourhood).
 //
-// The block sits at the bottom-left of the UPRIGHT game picture: the outline's
-// outer edge is MARGIN px from the left and bottom edges. It slides in from
-// the left (fast, then easing out), rests for HOLD_FRAMES frames (4 s), then
-// leaves quickly to the right. A new music command restarts it; the same
-// command while it is on screen only re-arms the rest timer.
+// Position, side, margins, slide / rest durations and colours all come from
+// tools/bgm/bgm_style.json (generated into bgm_style.sv): the block sits at
+// the top or bottom of the UPRIGHT game picture, the outline's outer edge a
+// given number of px from that edge. It slides in from the chosen side
+// (ease-out, quadratic), rests, then leaves towards the opposite side
+// (ease-in). A new music command restarts it; the same command while it is
+// on screen only re-arms the rest timer.
 //
 // ---- Orientation -------------------------------------------------------
 // The core always outputs the raw 320x224 frame (x = hcnt, y = vcnt). For the
@@ -35,14 +36,11 @@
 // column window at the next ce_pix. During pixel m the window therefore holds
 // the columns m+1, m, m-1, and the outputs describe pixel m itself:
 //   ovl_fill : glyph pixel (draw ovl_rgb)
-//   ovl_edge : outline pixel (draw black)
+//   ovl_edge : outline pixel (draw ovl_edge_rgb)
 `default_nettype none
 
 module bgm_overlay #(
-	parameter integer VERT_ORIENT = 0,
-	parameter integer HOLD_FRAMES = 240,   // 4 s at 59.92 Hz
-	parameter integer MARGIN      = 2,     // px between the outline and the left / bottom edges
-	parameter integer SHIFT_IN    = 2      // slide-in easing: step = distance >> SHIFT_IN (>= 1 px)
+	parameter integer VERT_ORIENT = 0
 ) (
 	input  wire        clk,
 	input  wire        ce_pix,
@@ -63,10 +61,26 @@ module bgm_overlay #(
 
 	output reg         ovl_fill = 1'b0,
 	output reg         ovl_edge = 1'b0,
-	output reg  [23:0] ovl_rgb  = 24'hFFFFFF
+	output reg  [23:0] ovl_rgb  = 24'hFFFFFF,
+	output wire [23:0] ovl_edge_rgb
 );
 
-	localparam integer CELL0 = MARGIN + 1;   // left edge of the first cell (outline sits MARGIN px from the edge)
+	// ------------------------------------------------------------------
+	// Style constants + easing table (generated from tools/bgm/bgm_style.json)
+	// ------------------------------------------------------------------
+	wire        pos_top, from_right;
+	wire [8:0]  vmargin, hmargin;
+	wire [7:0]  n_in, n_out, k_in, k_out;
+	wire [9:0]  hold_frames;
+	wire [10:0] q_in, q_out;
+	wire [191:0] grad_rgb;
+
+	bgm_style u_style (
+		.clk(clk), .k_in(k_in), .k_out(k_out), .q_in(q_in), .q_out(q_out),
+		.pos_top(pos_top), .from_right(from_right), .vmargin(vmargin), .hmargin(hmargin),
+		.n_in(n_in), .n_out(n_out), .hold_frames(hold_frames),
+		.grad_rgb(grad_rgb), .edge_rgb(ovl_edge_rgb)
+	);
 
 	// ------------------------------------------------------------------
 	// Titles ROM
@@ -107,19 +121,41 @@ module bgm_overlay #(
 	wire [8:0] W_u = vertical ? 9'd224 : 9'd320;   // upright frame size
 	wire [8:0] H_u = vertical ? 9'd320 : 9'd224;
 
-	reg  [1:0]          st = S_IDLE;
 	reg  signed [11:0]  ofs = 12'sd0;      // upright u of the first cell's left edge
-	reg  [8:0]          hold_cnt = 9'd0;
-	reg  [7:0]          vel = 8'd0;
+	reg  [1:0]          st = S_IDLE;
+	reg  [7:0]          t = 8'd0;          // frames elapsed in S_IN / S_OUT
+	reg  [9:0]          hold_cnt = 10'd0;
 	reg  [1:0]          start_sr = 2'b00;
 	reg                 vblank_d = 1'b0;
 
-	wire signed [11:0] target = CELL0;
-	wire signed [11:0] dst_w  = target - ofs;
-	wire signed [11:0] stp_r  = dst_w >>> SHIFT_IN;
-	wire signed [11:0] stp_w  = (stp_r < 12'sd1) ? 12'sd1 : stp_r;
-	wire signed [11:0] w_px   = {3'b000, w_chars, 3'b000};
-	wire signed [11:0] ofs_out = ofs + $signed({4'b0000, vel});
+	wire signed [11:0] w_px = {3'b000, w_chars, 3'b000};   // block width
+
+	// Motion, in px of displacement from the rest position:
+	//   slide-in : d_in  * (1 - t/n_in)^2   (starts fully off-screen, ends at rest)
+	//   slide-out: d_out * (t/n_out)^2      (starts at rest, ends fully off-screen,
+	//                                        on the side opposite to the entry)
+	// q_* = 1024 * (k/n)^2 comes from the generated table (1 clk), then one
+	// multiply, then ofs: the result settles a few clk after t changes (once per frame).
+	assign k_in  = n_in - t;
+	assign k_out = t;
+	// distance from the rest position to fully off-screen on the entry side
+	wire [9:0] d_in  = {1'b0, hmargin} + {1'b0, w_px[8:0]} + (from_right ? 10'd1 : 10'd2);
+	wire [9:0] d_out = {1'b0, W_u} - {1'b0, hmargin};                 // W - hmargin
+	reg  [20:0] p_in = 21'd0, p_out = 21'd0;
+	always @(posedge clk) begin
+		p_in  <= d_in  * q_in;
+		p_out <= d_out * q_out;
+	end
+	wire signed [11:0] disp_in  = $signed({2'b00, p_in[19:10]});
+	wire signed [11:0] disp_out = $signed({2'b00, p_out[19:10]});
+	// first cell's left edge when at rest: the outline sits hmargin px from the edge
+	// (left: the icon's column 0 is ink; right: the font's last column of a cell is blank,
+	// so the outline of the last glyph falls in it)
+	wire signed [11:0] rest = from_right ? ($signed({3'b000, W_u}) - $signed({3'b000, hmargin}) - w_px)
+	                                     : ($signed({3'b000, hmargin}) + 12'sd1);
+	// signed displacement towards the entry side: + while entering, - while leaving
+	wire signed [11:0] sdisp = (st == S_IN) ? disp_in : (st == S_OUT) ? -disp_out : 12'sd0;
+	always @(posedge clk) ofs <= from_right ? (rest + sdisp) : (rest - sdisp);
 
 	wire ftick = vblank & ~vblank_d & ~pause;
 
@@ -138,8 +174,11 @@ module bgm_overlay #(
 			if (ev_d && trk_w != 7'd0) begin
 				if (st != S_IDLE && cur_trk == trk_w) begin
 					// same music again: keep the block, re-arm the rest timer
-					if (st == S_HOLD) hold_cnt <= 9'd0;
-					else if (st == S_OUT) st <= S_IN;
+					if (st == S_HOLD) hold_cnt <= 10'd0;
+					else if (st == S_OUT) begin
+						st       <= S_HOLD;
+						hold_cnt <= 10'd0;
+					end
 				end else begin
 					cur_trk  <= trk_w;
 					st       <= S_IDLE;          // hidden until the width is known
@@ -149,31 +188,29 @@ module bgm_overlay #(
 
 			// two clk later w_chars / w_two (registered ROM output) match cur_trk
 			if (start_sr[1]) begin
-				ofs <= -w_px - 12'sd1;            // fully off-screen on the left, outline included
-				st  <= S_IN;
+				t  <= 8'd0;
+				st <= S_IN;
 			end
 
 			if (ftick) begin
 				case (st)
 					S_IN: begin
-						if (dst_w <= stp_w) begin
-							ofs      <= target;
-							hold_cnt <= 9'd0;
+						if (t + 8'd1 >= n_in) begin
+							hold_cnt <= 10'd0;
 							st       <= S_HOLD;
 						end else
-							ofs <= ofs + stp_w;
+							t <= t + 8'd1;
 					end
 					S_HOLD: begin
-						if (hold_cnt >= HOLD_FRAMES - 1) begin
-							vel <= 8'd2;
-							st  <= S_OUT;
+						if (hold_cnt + 10'd1 >= hold_frames) begin
+							t  <= 8'd0;
+							st <= S_OUT;
 						end else
-							hold_cnt <= hold_cnt + 9'd1;
+							hold_cnt <= hold_cnt + 10'd1;
 					end
 					S_OUT: begin
-						ofs <= ofs_out;
-						vel <= vel + 8'd3;
-						if (ofs_out > $signed({3'b000, W_u})) st <= S_IDLE;
+						if (t >= n_out) st <= S_IDLE;
+						else            t  <= t + 8'd1;
 					end
 					default: ;
 				endcase
@@ -215,10 +252,10 @@ module bgm_overlay #(
 	end
 
 	// B: position relative to the block (du >= 0 right of its first cell's left
-	//    edge, dv >= 0 below its top row). The block is 8 (or 16) px high and
-	//    its last cell row is MARGIN + 1 px above the bottom edge.
-	localparam [8:0] MARGIN_P1 = MARGIN + 1;
-	wire [8:0] row0 = H_u - MARGIN_P1 - (w_two ? 9'd16 : 9'd8);
+	//    edge, dv >= 0 below its top row). The block is 8 (or 16) px high; its
+	//    outline sits vmargin px from the top / bottom edge.
+	wire [8:0] row0 = pos_top ? (vmargin + 9'd1)
+	                          : (H_u - vmargin - 9'd1 - (w_two ? 9'd16 : 9'd8));
 	reg signed [11:0] du_b = 12'sd0, dv_b = 12'sd0;
 	reg       ok_b = 1'b0;
 	reg [1:0] tag_b = 2'd3;
@@ -310,24 +347,10 @@ module bgm_overlay #(
 		g1 <= g0;  g0 <= col_gr;
 	end
 
-	// colour of the glyph pixel: row 0 of a text line white ... row 7 royal blue (4169E1)
-	function [23:0] grad(input [2:0] r);
-		case (r)
-			3'd0: grad = 24'hFFFFFF;
-			3'd1: grad = 24'hE4EAFB;
-			3'd2: grad = 24'hC9D4F6;
-			3'd3: grad = 24'hAEBFF2;
-			3'd4: grad = 24'h92A9EE;
-			3'd5: grad = 24'h7794EA;
-			3'd6: grad = 24'h5C7EE5;
-			default: grad = 24'h4169E1;
-		endcase
-	endfunction
-
 	always @(posedge clk) begin
 		ovl_fill <= w1[1];
 		ovl_edge <= (|w0 | |w1 | |w2) & ~w1[1];
-		ovl_rgb  <= grad(g1);
+		ovl_rgb  <= grad_rgb[g1*24 +: 24];
 	end
 
 endmodule

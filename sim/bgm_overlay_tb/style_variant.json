@@ -1,0 +1,13 @@
+{
+  "_comment": "Test style for sim/bgm_overlay_tb/run.sh: top-right, other margins / timings / colours.",
+  "vertical_position":    "top",
+  "vertical_margin_px":   5,
+  "enter_from":           "right",
+  "horizontal_margin_px": 7,
+  "slide_in_ms":          400,
+  "hold_ms":              1000,
+  "slide_out_ms":         300,
+  "gradient_top":         "#FFE000",
+  "gradient_bottom":      "#C00040",
+  "outline_color":        "#102030"
+}

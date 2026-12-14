@@ -313,13 +313,13 @@ module psikyo_pocket_top (
 		( vertical &&  mod_board == 8'h01)                        ? 3'd4 :
 		(!vertical &&  mod_board == 8'h01)                        ? 3'd5 : 3'd0;
 	wire       bgm_fill, bgm_edge;
-	wire [23:0] bgm_grad;
+	wire [23:0] bgm_grad, bgm_edge_rgb;
 	bgm_overlay #(.VERT_ORIENT(0)) u_bgm (
 		.clk(clk_sys), .ce_pix(ce_pix), .reset(reset), .pause(pause), .enable(bgm_title_en),
 		.game(bgm_game), .vertical(vertical),
 		.cmd_wr(bgm_cmd_wr), .cmd(bgm_cmd),
 		.x(hcnt), .y(vcnt), .vblank(vblank),
-		.ovl_fill(bgm_fill), .ovl_edge(bgm_edge), .ovl_rgb(bgm_grad)
+		.ovl_fill(bgm_fill), .ovl_edge(bgm_edge), .ovl_rgb(bgm_grad), .ovl_edge_rgb(bgm_edge_rgb)
 	);
 
 	reg [23:0] vid_rgb = 24'd0;
@@ -381,10 +381,10 @@ module psikyo_pocket_top (
 	wire [23:0] dbg_bits = {{8{dbg_trip[2]}}, {8{dbg_trip[1]}}, {8{dbg_trip[0]}}};
 
 	// game pixel, with the BGM title drawn over it: glyphs in a vertical white-to-blue
-	// gradient, 1 px black outline, no background
+	// gradient, 1 px outline, no background (colours: tools/bgm/bgm_style.json)
 	wire [23:0] game_rgb = {rgb[14:10], rgb[14:12], rgb[9:5], rgb[9:7], rgb[4:0], rgb[4:2]};
 	wire [23:0] bgm_rgb  = bgm_fill ? bgm_grad :
-	                       bgm_edge ? 24'h000000 :
+	                       bgm_edge ? bgm_edge_rgb :
 	                                  game_rgb;
 
 	always @(posedge clk_sys) if (ce_pix) begin

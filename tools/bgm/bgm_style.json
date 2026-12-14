@@ -1,0 +1,17 @@
+{
+  "_comment": "Look and animation of the 'Display BGM Title' overlay. Edit, commit, then rebuild the core: tools/bgm/gen_bgm_data.py turns this file into src/fpga/pocket_rtl/bgm_style.sv (the Quartus build does not read the JSON). Pixels are counted in the UPRIGHT game picture (224x320 for the vertical games, 320x224 for the others). The title leaves on the side opposite to the one it enters from.",
+
+  "vertical_position":    "bottom",
+  "vertical_margin_px":   2,
+
+  "enter_from":           "left",
+  "horizontal_margin_px": 2,
+
+  "slide_in_ms":          250,
+  "hold_ms":              4000,
+  "slide_out_ms":         180,
+
+  "gradient_top":         "#FFFFFF",
+  "gradient_bottom":      "#4169E1",
+  "outline_color":        "#000000"
+}
