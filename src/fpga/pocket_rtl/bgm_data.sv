@@ -64,7 +64,7 @@ module bgm_data (
 			{3'd2, 8'h2D}: trk <= 7'd30;   // Sky Castle 7
 			{3'd2, 8'h2E}: trk <= 7'd31;   // Sky Castle 8
 			{3'd2, 8'h2F}: trk <= 7'd32;   // Sky Castle 9
-			{3'd2, 8'h30}: trk <= 7'd33;   // Sea of Clouds 2
+			{3'd2, 8'h30}: trk <= 7'd33;   // Sea of Clouds (Title)
 			{3'd2, 8'h31}: trk <= 7'd34;   // Player Select / / Name Entry
 			{3'd2, 8'h32}: trk <= 7'd35;   // Ending Normal
 			{3'd2, 8'h33}: trk <= 7'd36;   // Ending Normal 2
@@ -191,7 +191,7 @@ module bgm_data (
 			7'd30: begin w_chars <= 6'd14; w_two <= 1'b0; end
 			7'd31: begin w_chars <= 6'd14; w_two <= 1'b0; end
 			7'd32: begin w_chars <= 6'd14; w_two <= 1'b0; end
-			7'd33: begin w_chars <= 6'd17; w_two <= 1'b0; end
+			7'd33: begin w_chars <= 6'd23; w_two <= 1'b0; end
 			7'd34: begin w_chars <= 6'd17; w_two <= 1'b1; end
 			7'd35: begin w_chars <= 6'd15; w_two <= 1'b0; end
 			7'd36: begin w_chars <= 6'd17; w_two <= 1'b0; end
@@ -662,7 +662,13 @@ module bgm_data (
 		text_mem[2122] = 7'h75;   // 33:0:10 'u'
 		text_mem[2123] = 7'h64;   // 33:0:11 'd'
 		text_mem[2124] = 7'h73;   // 33:0:12 's'
-		text_mem[2126] = 7'h32;   // 33:0:14 '2'
+		text_mem[2126] = 7'h28;   // 33:0:14 '('
+		text_mem[2127] = 7'h54;   // 33:0:15 'T'
+		text_mem[2128] = 7'h69;   // 33:0:16 'i'
+		text_mem[2129] = 7'h74;   // 33:0:17 't'
+		text_mem[2130] = 7'h6C;   // 33:0:18 'l'
+		text_mem[2131] = 7'h65;   // 33:0:19 'e'
+		text_mem[2132] = 7'h29;   // 33:0:20 ')'
 		text_mem[2176] = 7'h50;   // 34:0:0 'P'
 		text_mem[2177] = 7'h6C;   // 34:0:1 'l'
 		text_mem[2178] = 7'h61;   // 34:0:2 'a'
