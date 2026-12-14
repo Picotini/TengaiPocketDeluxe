@@ -20,6 +20,7 @@ This fork aims to bring quality of life improvements to this core, especially fo
 **Folders :**
 - changed plateform's category to "Arcade Multi" since the core launches multiple games
 - re-organised Assets folder with _alternatives\ folder where extra versions .json are located
+- added support for Sengoku Ace (Japan, Set 1) sngkace.zip, Sengoku Ace (Japan, Set 2) sngkacea.zip and Samurai Aces (Korea) samuraiak.zip
 
 **Appearance :**
 - new icon conform to [`Analogue Pocket standards`](https://www.analogue.co/developer/docs/openfpga/packaging-a-core#graphical-asset-formats) (thanks to [`agg23 Image Processor`](https://github.com/agg23/Analogue-Pocket-Image-Process))
@@ -28,7 +29,7 @@ This fork aims to bring quality of life improvements to this core, especially fo
 
 **Display :**
 - new Display Rotation menu for vertical games : Up 4:3 (Default), Up 6:5 (Larger), Up 8:7 (Larger+), 90 CW (Right) and 90 CCW (Left)
-- new Display Rank menu : displays player's current rank. Thanks to [`Barbudreadmon`](https://github.com/finalburnneo/FBNeo-cheats) for documenting cheatcodes for Samurai Aces, Gunbird and Strikers 1945 with memory codes in FBNeo-cheats
+- new Display Rank menu : displays player's current rank level (Shot power only for now). Thanks to [`Barbudreadmon`](https://github.com/finalburnneo/FBNeo-cheats) for documenting cheatcodes for Samurai Aces, Gunbird and Strikers 1945 with memory codes in FBNeo-cheats
 - new Display BGM Title menu : displays current music playing in game
 
 **System :**
