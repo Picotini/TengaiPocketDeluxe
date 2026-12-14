@@ -27,13 +27,13 @@ This fork aims to bring quality of life improvements to this core, especially fo
 - improved core description
 
 **Display :**
-- re-arranged Core menu for maximum features and clarity
 - new Display Rotation menu for vertical games : Up 4:3 (Default), Up 6:5 (Larger), Up 8:7 (Larger+), 90 CW (Right) and 90 CCW (Left)
-- entering Analogue Menu now pauses game and music
 - new Display Rank menu : displays player's current rank. Thanks to [`Barbudreadmon`](https://github.com/finalburnneo/FBNeo-cheats) for documenting cheatcodes for Samurai Aces, Gunbird and Strikers 1945 with memory codes in FBNeo-cheats
 - new Display BGM Title menu : displays current music playing in game
 
 **System :**
+- entering Analogue Menu now pauses game and music
+- re-arranged Core menu for maximum features and clarity
 - new Service Mode menu : Off (Default), Service Mode On and Debug Menu. Set Service Mode to "Debug Menu On" and Reset Core to get the developers' test menu. The core holds P1 Button 1 for the first 3 seconds, which is how the games unlock it. Debug menus documented by [Kuze](https://www.arcade-projects.com/threads/psikyo-debug-mode-unlocks-gunbird-strikers-1945-tengai-samurai-aces-battle-k-road.22199/)
 - new Freeplay mode (DIP SW 1 [1]~[8] are ON, like documented on the operator's manual for each game)
 
