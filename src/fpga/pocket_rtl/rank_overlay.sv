@@ -23,8 +23,8 @@
 
 module rank_overlay #(
 	parameter integer VERT_ORIENT = 0,
-	parameter integer POS_U       = 4,    // left edge of the text (upright, px)
-	parameter integer POS_V       = 36    // top row of the text (upright, px)
+	parameter integer POS_U       = 6,    // left edge of the text (upright, px)
+	parameter integer POS_V       = 38    // top row of the text (upright, px)
 ) (
 	input  wire        clk,
 	input  wire        ce_pix,
