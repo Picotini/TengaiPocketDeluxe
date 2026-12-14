@@ -329,7 +329,7 @@ module psikyo_pocket_top (
 	wire [23:0] rank_grad;
 	rank_overlay #(.VERT_ORIENT(0)) u_rank (
 		.clk(clk_sys), .ce_pix(ce_pix), .reset(reset), .enable(rank_en),
-		.game(bgm_game), .vertical(vertical),
+		.game(bgm_game), .vertical(vertical), .pause(pause), .vblank(vblank),
 		.ram_addr(wr_addr), .ram_wel(wr_wel), .ram_wdata(wr_wdata[7:0]),
 		.cmd_wr(bgm_cmd_wr), .cmd(bgm_cmd),
 		.x(hcnt), .y(vcnt),

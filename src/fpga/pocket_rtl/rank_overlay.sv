@@ -1,4 +1,4 @@
-// rank_overlay: "Display Rank" -- shows the player 1 rank ("RANK 1".."RANK 4")
+// rank_overlay: "Display Rank" -- shows the player 1 rank ("P1-LV1".."P1-LV4")
 // below the score, top-left of the upright picture, during gameplay only.
 //
 // Rank source: on Gunbird, Samurai Aces and Strikers 1945 the rank follows the
@@ -18,7 +18,11 @@
 // stage clear, ranking and ending tracks hide the text.
 //
 // Drawing follows bgm_overlay.sv (upright coordinates, 3 lookups per pixel for
-// the 1 px black outline), with its own 9x12 font in a 10 px cell.
+// the 1 px black outline) with the same Press Start 2P 8x8 font.
+//
+// Animation: when the text appears, or when the level changes, it slides in from
+// the left like the BGM title (same ease-out curve and slide_in_ms, both from
+// tools/bgm/bgm_style.json through bgm_style.sv), then stays.
 `default_nettype none
 
 module rank_overlay #(
@@ -32,6 +36,8 @@ module rank_overlay #(
 	input  wire        enable,      // "Display Rank" menu option
 	input  wire [2:0]  game,        // same numbering as bgm_overlay
 	input  wire        vertical,
+	input  wire        pause,       // freezes the animation
+	input  wire        vblank,      // frame tick: rising edge
 
 	// 68020 work RAM write port (word address)
 	input  wire [15:0] ram_addr,
@@ -90,7 +96,7 @@ module rank_overlay #(
 		case (game)
 			3'd1: stage_trk = (cmd_q >= 8'h21 && cmd_q <= 8'h28) ||
 			                  (cmd_q >= 8'h2A && cmd_q <= 8'h2C);
-			3'd2: stage_trk = (cmd_q >= 8'h20 && cmd_q <= 8'h30) ||
+			3'd2: stage_trk = (cmd_q >= 8'h20 && cmd_q <= 8'h2F) ||   // 0x30 = title
 			                  cmd_q == 8'h3B || cmd_q == 8'h3C ||
 			                  cmd_q == 8'h3E || cmd_q == 8'h3F;
 			3'd4: stage_trk = (cmd_q >= 8'h28 && cmd_q <= 8'h2B) ||
@@ -113,80 +119,66 @@ module rank_overlay #(
 	wire shown = enable && supported && playing && (power <= 8'd3);
 
 	// ------------------------------------------------------------------
-	// Font: 9x12, leftmost pixel = bit 8
+	// Slide-in, stepped once per frame. The level is sampled on the same tick,
+	// so the text never changes in the middle of a picture.
 	// ------------------------------------------------------------------
-	localparam [3:0] G_R = 4'd5, G_A = 4'd6, G_N = 4'd7, G_K = 4'd8, G_SP = 4'd0;
+	localparam integer TEXT_W = 48;                  // 6 cells of 8 px
+	localparam [9:0]   D_IN   = POS_U + TEXT_W + 2;  // rest -> fully off-screen
 
-	function [8:0] font(input [3:0] g, input [3:0] r);
-		case ({g, r})
-			// R
-			{G_R, 4'd0}, {G_R, 4'd1}:   font = 9'b111111100;
-			{G_R, 4'd2}, {G_R, 4'd3}, {G_R, 4'd4}: font = 9'b110000110;
-			{G_R, 4'd5}, {G_R, 4'd6}:   font = 9'b111111100;
-			{G_R, 4'd7}:                font = 9'b110110000;
-			{G_R, 4'd8}:                font = 9'b110011000;
-			{G_R, 4'd9}:                font = 9'b110001100;
-			{G_R, 4'd10}, {G_R, 4'd11}: font = 9'b110000110;
-			// A
-			{G_A, 4'd0}:                font = 9'b001111000;
-			{G_A, 4'd1}:                font = 9'b011111100;
-			{G_A, 4'd2}, {G_A, 4'd3}, {G_A, 4'd4}, {G_A, 4'd5}: font = 9'b110000110;
-			{G_A, 4'd6}, {G_A, 4'd7}:   font = 9'b111111110;
-			{G_A, 4'd8}, {G_A, 4'd9}, {G_A, 4'd10}, {G_A, 4'd11}: font = 9'b110000110;
-			// N
-			{G_N, 4'd0}, {G_N, 4'd1}:   font = 9'b110000110;
-			{G_N, 4'd2}, {G_N, 4'd3}:   font = 9'b111000110;
-			{G_N, 4'd4}:                font = 9'b111100110;
-			{G_N, 4'd5}, {G_N, 4'd6}:   font = 9'b110110110;
-			{G_N, 4'd7}:                font = 9'b110011110;
-			{G_N, 4'd8}, {G_N, 4'd9}:   font = 9'b110001110;
-			{G_N, 4'd10}, {G_N, 4'd11}: font = 9'b110000110;
-			// K
-			{G_K, 4'd0}, {G_K, 4'd1}:   font = 9'b110000110;
-			{G_K, 4'd2}:                font = 9'b110001100;
-			{G_K, 4'd3}:                font = 9'b110011000;
-			{G_K, 4'd4}:                font = 9'b110110000;
-			{G_K, 4'd5}, {G_K, 4'd6}:   font = 9'b111100000;
-			{G_K, 4'd7}:                font = 9'b110110000;
-			{G_K, 4'd8}:                font = 9'b110011000;
-			{G_K, 4'd9}:                font = 9'b110001100;
-			{G_K, 4'd10}, {G_K, 4'd11}: font = 9'b110000110;
-			// 1
-			{4'd1, 4'd0}:               font = 9'b000110000;
-			{4'd1, 4'd1}:               font = 9'b001110000;
-			{4'd1, 4'd2}:               font = 9'b011110000;
-			{4'd1, 4'd3}, {4'd1, 4'd4}, {4'd1, 4'd5}, {4'd1, 4'd6},
-			{4'd1, 4'd7}, {4'd1, 4'd8}, {4'd1, 4'd9}: font = 9'b000110000;
-			{4'd1, 4'd10}, {4'd1, 4'd11}: font = 9'b011111100;
-			// 2
-			{4'd2, 4'd0}:               font = 9'b011111100;
-			{4'd2, 4'd1}:               font = 9'b111111110;
-			{4'd2, 4'd2}, {4'd2, 4'd3}: font = 9'b110000110;
-			{4'd2, 4'd4}:               font = 9'b000001110;
-			{4'd2, 4'd5}:               font = 9'b000011100;
-			{4'd2, 4'd6}:               font = 9'b000111000;
-			{4'd2, 4'd7}:               font = 9'b001110000;
-			{4'd2, 4'd8}:               font = 9'b011100000;
-			{4'd2, 4'd9}:               font = 9'b111000000;
-			{4'd2, 4'd10}, {4'd2, 4'd11}: font = 9'b111111110;
-			// 3
-			{4'd3, 4'd0}:               font = 9'b011111100;
-			{4'd3, 4'd1}:               font = 9'b111111110;
-			{4'd3, 4'd2}, {4'd3, 4'd3}, {4'd3, 4'd4}: font = 9'b000000110;
-			{4'd3, 4'd5}, {4'd3, 4'd6}: font = 9'b001111100;
-			{4'd3, 4'd7}, {4'd3, 4'd8}, {4'd3, 4'd9}: font = 9'b000000110;
-			{4'd3, 4'd10}:              font = 9'b111111110;
-			{4'd3, 4'd11}:              font = 9'b011111100;
-			// 4
-			{4'd4, 4'd0}:               font = 9'b000011100;
-			{4'd4, 4'd1}:               font = 9'b000111100;
-			{4'd4, 4'd2}:               font = 9'b001101100;
-			{4'd4, 4'd3}:               font = 9'b011001100;
-			{4'd4, 4'd4}, {4'd4, 4'd5}, {4'd4, 4'd6}: font = 9'b110001100;
-			{4'd4, 4'd7}, {4'd4, 4'd8}: font = 9'b111111110;
-			{4'd4, 4'd9}, {4'd4, 4'd10}, {4'd4, 4'd11}: font = 9'b000001100;
-			default:                    font = 9'd0;
-		endcase
+	wire [7:0]  n_in;
+	wire [10:0] q_in;
+	reg  [7:0]  t = 8'd0;            // frames since the slide-in started
+	bgm_style u_style (
+		.clk(clk), .k_in(n_in - t), .k_out(8'd0), .q_in(q_in), .q_out(),
+		.pos_top(), .from_right(), .vmargin(), .hmargin(),
+		.n_in(n_in), .n_out(), .hold_frames(), .grad_rgb(), .edge_rgb()
+	);
+
+	reg       visible = 1'b0;
+	reg [1:0] level   = 2'd0;        // 0..3 = LV1..LV4
+	reg       vblank_d = 1'b0;
+	always @(posedge clk) begin
+		vblank_d <= vblank;
+		if (reset || !shown)
+			visible <= 1'b0;
+		else if (vblank && !vblank_d) begin
+			if (!visible || power[1:0] != level) begin   // appears or changes
+				visible <= 1'b1;
+				level   <= power[1:0];
+				t       <= 8'd0;
+			end else if (t < n_in && !pause)
+				t <= t + 8'd1;
+		end
+	end
+
+	// displacement = D_IN * (1 - t/n_in)^2, towards the left
+	reg [20:0] p_in = 21'd0;
+	reg signed [11:0] ofs = 12'sd0;  // upright u of the first cell's left edge
+	always @(posedge clk) begin
+		p_in <= D_IN * q_in;
+		ofs  <= $signed(POS_U[11:0]) - $signed({2'b00, p_in[19:10]});
+	end
+
+	// ------------------------------------------------------------------
+	// "P1-LVn" in Press Start 2P 8x8 (SIL OFL 1.1, see
+	// tools/bgm/OFL-PressStart2P.txt); bit 0 = leftmost pixel
+	// ------------------------------------------------------------------
+	function [7:0] glyph(input [7:0] ch, input [2:0] r);
+		reg [63:0] rows;             // row 7 ... row 0
+		begin
+			case (ch)
+				"P":     rows = 64'h0003033F6363633F;
+				"L":     rows = 64'h007E060606060606;
+				"V":     rows = 64'h00081C3E77636363;
+				"-":     rows = 64'h000000007E000000;
+				"1":     rows = 64'h007E181818181C18;
+				"2":     rows = 64'h007F071E3C70633E;
+				"3":     rows = 64'h003E63603C18307E;
+				"4":     rows = 64'h0030307F33363C38;
+				default: rows = 64'd0;
+			endcase
+			glyph = rows[{r, 3'b000} +: 8];
+		end
 	endfunction
 
 	// ------------------------------------------------------------------
@@ -221,44 +213,48 @@ module rank_overlay #(
 		end
 	end
 
-	// B: position relative to the text block (60 x 12)
-	wire signed [10:0] du_w = $signed({2'b00, u_a}) - $signed(POS_U[10:0]);
-	wire signed [10:0] dv_w = $signed({2'b00, v_a}) - $signed(POS_V[10:0]);
+	// B: position relative to the text block (48 x 8)
+	wire signed [11:0] du_w = $signed({3'b000, u_a}) - ofs;
+	wire signed [11:0] dv_w = $signed({3'b000, v_a}) - $signed(POS_V[11:0]);
 	reg [5:0] du_b = 6'd0;
-	reg [3:0] dv_b = 4'd0;
+	reg [2:0] dv_b = 3'd0;
 	reg       box_b = 1'b0;
 	reg [1:0] tag_b = 2'd3;
 	always @(posedge clk) begin
 		du_b  <= du_w[5:0];
-		dv_b  <= dv_w[3:0];
-		box_b <= shown && ok_a && du_w >= 11'sd0 && du_w < 11'sd60 &&
-		         dv_w >= 11'sd0 && dv_w < 11'sd12;
+		dv_b  <= dv_w[2:0];
+		box_b <= visible && ok_a && du_w >= 12'sd0 && du_w < $signed(TEXT_W[11:0]) &&
+		         dv_w >= 12'sd0 && dv_w < 12'sd8;
 		tag_b <= tag_a;
 	end
 
-	// C: character cell and column inside it
-	reg [3:0] gl_c = G_SP, col_c = 4'd0, row_c = 4'd0;
+	// C: character of the cell
+	reg [7:0] ch_c = 8'd0;
+	reg [2:0] col_c = 3'd0, row_c = 3'd0;
 	reg       box_c = 1'b0;
 	reg [1:0] tag_c = 2'd3;
 	always @(posedge clk) begin
-		if      (du_b < 6'd10) begin gl_c <= G_R;  col_c <= du_b[3:0];          end
-		else if (du_b < 6'd20) begin gl_c <= G_A;  col_c <= du_b - 6'd10;       end
-		else if (du_b < 6'd30) begin gl_c <= G_N;  col_c <= du_b - 6'd20;       end
-		else if (du_b < 6'd40) begin gl_c <= G_K;  col_c <= du_b - 6'd30;       end
-		else if (du_b < 6'd50) begin gl_c <= G_SP; col_c <= du_b - 6'd40;       end
-		else                   begin gl_c <= {1'b0, power[2:0]} + 4'd1; col_c <= du_b - 6'd50; end
+		case (du_b[5:3])
+			3'd0:    ch_c <= "P";
+			3'd1:    ch_c <= "1";
+			3'd2:    ch_c <= "-";
+			3'd3:    ch_c <= "L";
+			3'd4:    ch_c <= "V";
+			default: ch_c <= "1" + {6'd0, level};
+		endcase
+		col_c <= du_b[2:0];
 		row_c <= dv_b;
 		box_c <= box_b;
 		tag_c <= tag_b;
 	end
 
 	// D: font row
-	reg [8:0] bits_d = 9'd0;
-	reg [3:0] col_d = 4'd0, row_d = 4'd0;
+	reg [7:0] bits_d = 8'd0;
+	reg [2:0] col_d = 3'd0, row_d = 3'd0;
 	reg       box_d = 1'b0;
 	reg [1:0] tag_d = 2'd3;
 	always @(posedge clk) begin
-		bits_d <= font(gl_c, row_c);
+		bits_d <= glyph(ch_c, row_c);
 		col_d  <= col_c;
 		row_d  <= row_c;
 		box_d  <= box_c;
@@ -267,29 +263,30 @@ module rank_overlay #(
 
 	// E: collect the three rows of the column
 	reg [2:0] col    = 3'b000;
-	reg [3:0] col_gr = 4'd0;
+	reg [2:0] col_gr = 3'd0;
 	always @(posedge clk) begin
-		if (tag_d != 2'd3) col[tag_d] <= box_d && col_d < 4'd9 && bits_d[4'd8 - col_d];
+		if (tag_d != 2'd3) col[tag_d] <= box_d && bits_d[col_d];
 		if (tag_d == 2'd1) col_gr     <= row_d;
 	end
 
 	// window of the last three columns, shifted at ce_pix
 	reg [2:0] w0 = 3'b000, w1 = 3'b000, w2 = 3'b000;
-	reg [3:0] g0 = 4'd0, g1 = 4'd0;
+	reg [2:0] g0 = 3'd0, g1 = 3'd0;
 	always @(posedge clk) if (ce_pix) begin
 		w2 <= w1;  w1 <= w0;  w0 <= col;
 		g1 <= g0;  g0 <= col_gr;
 	end
 
 	// white at the top, gold at the bottom (BGM title is white -> blue)
-	function [23:0] grad(input [3:0] r);
+	function [23:0] grad(input [2:0] r);
 		case (r)
-			4'd0, 4'd1:   grad = 24'hFFFFFF;
-			4'd2, 4'd3:   grad = 24'hFFF6C8;
-			4'd4, 4'd5:   grad = 24'hFFEC91;
-			4'd6, 4'd7:   grad = 24'hFFE25A;
-			4'd8, 4'd9:   grad = 24'hFFCE28;
-			default:      grad = 24'hFFB400;
+			3'd0:    grad = 24'hFFFFFF;
+			3'd1:    grad = 24'hFFF8D2;
+			3'd2:    grad = 24'hFFF0A5;
+			3'd3:    grad = 24'hFFE878;
+			3'd4:    grad = 24'hFFDA46;
+			3'd5:    grad = 24'hFFC71E;
+			default: grad = 24'hFFB400;
 		endcase
 	endfunction
 
