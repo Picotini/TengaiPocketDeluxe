@@ -30,7 +30,7 @@ This fork aims to bring quality of life improvements to this core, especially fo
 - re-arranged Core menu for maximum features and clarity
 - new Display Rotation menu for vertical games : Up 4:3 (Default), Up 6:5 (Larger), Up 8:7 (Larger+), 90 CW (Right) and 90 CCW (Left)
 - entering Analogue Menu now pauses game and music
-- new Display Rank menu : displays player's current rank. Thanks to [barbudreadmon]([https://github.com/finalburnneo/FBNeo-cheats/blob/master/cheats/gunbird.ini](https://github.com/finalburnneo/FBNeo-cheats/tree/master/cheats) for documenting cheatcodes for Samurai Aces, Gunbird and Strikers 1945 with memory codes
+- new Display Rank menu : displays player's current rank. Thanks to [`Barbudreadmon`](https://github.com/finalburnneo/FBNeo-cheats) for documenting cheatcodes for Samurai Aces, Gunbird and Strikers 1945 with memory codes in FBNeo-cheats
 - new Display BGM Title menu : displays current music playing in game
 
 **System :**
@@ -41,6 +41,7 @@ This fork aims to bring quality of life improvements to this core, especially fo
 
 68k platform :
 - make BGM text appear from Right
+- implement Rank system memory reading for Tengai (most complex of the 4 games)
 - implement Life Extend option (400k* 600k for Gunbird & Samurai Aces, 600k* 800k for Strikers 1945 & Tengai)
 - implement Pink Bullets Cheat (radio box)
 - implement Movement Boost Cheat (slider x1 x1,1 x1,2 x1,3 x1,4 x1,5 x1,6 x1,7 x1,8 x1,9 x2)
