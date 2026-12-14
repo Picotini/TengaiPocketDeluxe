@@ -1,4 +1,4 @@
-// pk_io_psk: APF bridge / pad / interact adapter for TengaiPoketto.
+// pk_io_psk: APF bridge / pad / interact adapter for TengaiPocketDeluxe.
 //
 // ROM slot (data slot 1, bridge address 0x0000_0000) carries a .rom image
 // built by tools/build_rom.py (PORTING.md section 7):
@@ -21,7 +21,7 @@
 module pk_io_psk #(
 	parameter [31:0] INTERACT_BASE = 32'hF000_0000,
 	parameter [24:0] ADPCMA_BASE   = 25'h0E40000,
-	parameter [29:0] DBG_HOLD_CYCLES = 30'd300_681_818   // 3,5 s of clk_sys
+	parameter [29:0] DBG_HOLD_CYCLES = 30'd343_636_364   // 4 s of clk_sys
 ) (
 	// ---- APF side (clk_74a) ----
 	input  wire        clk_74a,
