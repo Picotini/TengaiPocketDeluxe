@@ -98,6 +98,7 @@ module psikyo_pocket_top (
 	wire [1:0]  pix_aspect;
 	wire        bgm_title_en;
 	wire [5:0]  pink_pal;
+	wire        rank_en;
 	wire [1:0]  chr_mode;
 	wire        cpu_held;                 // assigned in section 4
 	wire [1:0]  sdram_cap_sel;
@@ -122,6 +123,7 @@ module psikyo_pocket_top (
 		.joystick_0(joystick_0), .joystick_1(joystick_1),
 		.core_reset_btn(core_reset_btn), .audio_vol(audio_vol), .tate_mode(tate_mode), .pix_aspect(pix_aspect),
 		.bgm_title_en(bgm_title_en), .pink_pal(pink_pal), .chr_mode(chr_mode),
+		.rank_en(rank_en),
 		.sdram_cap_sel(sdram_cap_sel),
 		.dbg_overlay(dbg_overlay), .dbg_src(dbg_src), .dbg_rearm(dbg_rearm),
 		.board_flags(mod_board), .vertical(vertical), .dip_sw(dip_rom), .dip_eff(dip_sw),
@@ -322,6 +324,18 @@ module psikyo_pocket_top (
 		.ovl_fill(bgm_fill), .ovl_edge(bgm_edge), .ovl_rgb(bgm_grad), .ovl_edge_rgb(bgm_edge_rgb)
 	);
 
+	// ---- "Display Rank": player 1 rank below the score (rank_overlay.sv) ----
+	wire       rank_fill, rank_edge;
+	wire [23:0] rank_grad;
+	rank_overlay #(.VERT_ORIENT(0)) u_rank (
+		.clk(clk_sys), .ce_pix(ce_pix), .reset(reset), .enable(rank_en),
+		.game(bgm_game), .vertical(vertical),
+		.ram_addr(wr_addr), .ram_wel(wr_wel), .ram_wdata(wr_wdata[7:0]),
+		.cmd_wr(bgm_cmd_wr), .cmd(bgm_cmd),
+		.x(hcnt), .y(vcnt),
+		.ovl_fill(rank_fill), .ovl_edge(rank_edge), .ovl_rgb(rank_grad)
+	);
+
 	reg [23:0] vid_rgb = 24'd0;
 	reg        vid_de = 1'b0, vid_hs = 1'b0, vid_vs = 1'b0;
 	reg        hsync_d = 1'b0, vsync_d = 1'b0;
@@ -385,6 +399,8 @@ module psikyo_pocket_top (
 	wire [23:0] game_rgb = {rgb[14:10], rgb[14:12], rgb[9:5], rgb[9:7], rgb[4:0], rgb[4:2]};
 	wire [23:0] bgm_rgb  = bgm_fill ? bgm_grad :
 	                       bgm_edge ? bgm_edge_rgb :
+	                       rank_fill ? rank_grad :
+	                       rank_edge ? 24'h000000 :
 	                                  game_rgb;
 
 	always @(posedge clk_sys) if (ce_pix) begin

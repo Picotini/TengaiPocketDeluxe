@@ -45,6 +45,7 @@ module pk_io_psk #(
 	output reg  [1:0]  tate_mode = 2'd0,       // 0 = Normal, 1 = TATE CW (rot 180), 2 = TATE CCW (rot 0)
 	output reg  [1:0]  pix_aspect = 2'd0,      // Pixel Aspect (Normal mode only): 0 = 4:3, 1 = 6:5, 2 = 8:7
 	output reg         bgm_title_en = 1'b1,    // Display BGM Title (menu), default on
+	output reg         rank_en = 1'b0,         // Display Rank (menu), default off
 	output reg  [5:0]  pink_pal = 6'd0,        // Pink Bullets (menu): 0 = off, n+1 = sprite palette n (0..31)
 	output reg  [1:0]  chr_mode = 2'd0,        // Pink test (menu): 0 = off, 1 = sprite code, 2 = tile code
 	output reg  [1:0]  sdram_cap_sel = 2'd0,   // SDRAM read capture point
@@ -97,6 +98,8 @@ module pk_io_psk #(
 	reg       dbgmenu_74   = 1'b0;   // Debug Menu: 0 = off, 1 = on
 	reg       freeplay_74  = 1'b0;   // Free Play Mode: 0 = off (.rom default), 1 = on
 
+	reg       rank_74      = 1'b0;   // Display Rank: 0 = off, 1 = on
+
 	// list values arrive in either byte order (bridge_endian_little)
 	wire [7:0] wv = bridge_wr_data[7:0] | bridge_wr_data[31:24];
 
@@ -129,6 +132,7 @@ module pk_io_psk #(
 				INTERACT_BASE + 32'h44: handi_74   <= wv[1:0];
 				INTERACT_BASE + 32'h48: chrmode_74 <= wv[1:0];
 				INTERACT_BASE + 32'h4C: freeplay_74 <= wv[0];
+				INTERACT_BASE + 32'h50: rank_74 <= wv[0];
 				default: ;
 			endcase
 		end
@@ -154,6 +158,7 @@ module pk_io_psk #(
 		pix_aspect <= pixasp_74;
 		bgm_title_en <= bgmt_74;
 		pink_pal <= pinkpal_74;   // quasi-static menu value
+		rank_en <= rank_74;
 		chr_mode <= chrmode_74;
 		sdram_cap_sel <= sdcap_74;
 		dbg_overlay <= dbgovl_74;   // quasi-static; the tracer only needs a level change
