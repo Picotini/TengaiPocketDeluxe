@@ -434,6 +434,22 @@ module tb_pk_io;
 		if (bgm_title_en === 1'b1) $display("PASS: bgm_title_en on");
 		else begin $display("FAIL: bgm_title_en on == %b", bgm_title_en); errors = errors + 1; end
 
+		// ---- (f2) Free Play Mode: interact 0xF000004C, DIP SW 1 all On ----
+		@(negedge clk_74a);
+		bridge_addr = 32'hF000_004C; bridge_wr_data = 32'h0000_0001; bridge_wr = 1'b1;
+		@(negedge clk_74a);
+		bridge_wr = 1'b0;
+		repeat (6) @(posedge clk_sys);
+		if (dip_eff === {dip_sw[63:16], 8'h00, dip_sw[7:0]}) $display("PASS: Free Play on (only DIP byte 1 cleared)");
+		else begin $display("FAIL: Free Play on (only DIP byte 1 cleared): dip_eff == 0x%016h", dip_eff); errors = errors + 1; end
+		@(negedge clk_74a);
+		bridge_addr = 32'hF000_004C; bridge_wr_data = 32'h0000_0000; bridge_wr = 1'b1;
+		@(negedge clk_74a);
+		bridge_wr = 1'b0;
+		repeat (6) @(posedge clk_sys);
+		if (dip_eff === dip_sw) $display("PASS: Free Play off (.rom default restored)");
+		else begin $display("FAIL: Free Play off (.rom default restored): dip_eff == 0x%016h", dip_eff); errors = errors + 1; end
+
 		// ---- (g) Debug Menu: hold Button 1 after reset, Service Mode only
 		cont1_key = 32'd0; cont2_key = 32'd0;
 		@(negedge clk_74a);

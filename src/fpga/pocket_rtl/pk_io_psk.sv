@@ -95,6 +95,7 @@ module pk_io_psk #(
 	reg [1:0] blood_74     = 2'd0;   // Battle K-Road: 0 = default, 1 = off, 2 = on
 	reg [1:0] handi_74     = 2'd0;   // Battle K-Road: 0 = default, 1 = off, 2 = on
 	reg       dbgmenu_74   = 1'b0;   // Debug Menu: 0 = off, 1 = on
+	reg       freeplay_74  = 1'b0;   // Free Play Mode: 0 = off (.rom default), 1 = on
 
 	// list values arrive in either byte order (bridge_endian_little)
 	wire [7:0] wv = bridge_wr_data[7:0] | bridge_wr_data[31:24];
@@ -127,6 +128,7 @@ module pk_io_psk #(
 				INTERACT_BASE + 32'h40: blood_74   <= wv[1:0];
 				INTERACT_BASE + 32'h44: handi_74   <= wv[1:0];
 				INTERACT_BASE + 32'h48: chrmode_74 <= wv[1:0];
+				INTERACT_BASE + 32'h4C: freeplay_74 <= wv[0];
 				default: ;
 			endcase
 		end
@@ -137,6 +139,7 @@ module pk_io_psk #(
 	reg [15:0] rst_stretch = 16'd0;
 	reg [2:0]  diff_s = 3'd0, lives_s = 3'd0;
 	reg [1:0]  demo_s = 2'd0, blood_s = 2'd0, handi_s = 2'd0;
+	reg        freeplay_s = 1'b0;
 	always @(posedge clk_sys) begin
 		rst_sync <= {rst_sync[1:0], reset_tog_74};
 		srv_sync <= {srv_sync[0], service_74};
@@ -145,6 +148,7 @@ module pk_io_psk #(
 		demo_s   <= demo_74;
 		blood_s  <= blood_74;
 		handi_s  <= handi_74;
+		freeplay_s <= freeplay_74;
 		audio_vol <= vol_74;
 		tate_mode <= tate_74;
 		pix_aspect <= pixasp_74;
@@ -324,6 +328,8 @@ module pk_io_psk #(
 	//    as the menu stays on Default.
 	//    Battle K-Road only: bit4 Blood Effects (On=1), bit5 Handicap Mode
 	//    (On=0).
+	//    Free Play Mode (all games): DIP SW 1 (byte 1, coinage) switches 1-8
+	//    all On = 0, as stated in the Psikyo operator's manuals.
 	// ---------------------------------------------------------------------
 	// Battle K-Road (fighting game) is the only horizontal game whose board
 	// flags are exactly 0x01.
@@ -348,6 +354,7 @@ module pk_io_psk #(
 		if (diff_s  != 3'd0) dip_eff[3:2] <= diff_code;
 		if (lives_s != 3'd0) dip_eff[5:4] <= lives_code;
 		if (demo_s  != 2'd0) dip_eff[1]   <= (demo_s == 2'd1);  // Off = 1
+		if (freeplay_s)      dip_eff[15:8] <= 8'h00;            // SW1 all On
 		if (battle_kroad) begin
 			if (blood_s != 2'd0) dip_eff[4] <= (blood_s == 2'd2);  // On = 1
 			if (handi_s != 2'd0) dip_eff[5] <= (handi_s == 2'd1);  // Off = 1
