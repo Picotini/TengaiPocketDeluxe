@@ -5,6 +5,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      - name: Generate BGM overlay data
+        run: |
+          pip install pillow
+          python3 tools/bgm/gen_bgm_data.py
       - name: Compile with Quartus
         run: |
           docker run --rm -v "$PWD":/build -w /build/src/fpga raetro/quartus:21.1 \
