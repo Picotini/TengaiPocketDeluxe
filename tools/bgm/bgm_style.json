@@ -4,7 +4,7 @@
   "vertical_position":    "bottom",
   "vertical_margin_px":   2,
 
-  "enter_from":           "left",
+  "enter_from":           "right",
   "horizontal_margin_px": 2,
 
   "slide_in_ms":          250,
