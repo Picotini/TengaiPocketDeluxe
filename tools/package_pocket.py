@@ -61,6 +61,7 @@ def main():
     # game), no Lives (its DIP bits 4-5 are Blood Effects and Handicap Mode), no Bonus
     # Life (its DIP bit 6 selects a debug bank).
     menu = json.load(open(os.path.join(here, "deluxe", "interact.json")))
+    base_menu = json.loads(json.dumps(menu))   # full menu, before the K-Road edits
     hidden = {3, 6, 20, 28, 29}  # Lives, Rotation, Autofire, Rank, Bonus Life
     menu["interact"]["variables"] = [
         v for v in menu["interact"]["variables"] if v["id"] not in hidden]
@@ -86,6 +87,28 @@ def main():
                     os.makedirs(dest, exist_ok=True)
                     with open(os.path.join(dest, name), "w") as f:
                         json.dump(preset, f, indent=4)
+
+    # The other games get a preset too, with Bonus Life reduced to their own two
+    # values (MAME: Gunbird / Samurai Aces 400K or 600K, Strikers 1945 / Tengai
+    # 600K or 800K). The base menu keeps the generic labels as a fallback.
+    bonus = (("Gunbird", "400K (Default)", "600K"),
+             ("Samurai Aces", "400K (Default)", "600K"),
+             ("Sengoku Blade", "400K (Default)", "600K"),
+             ("Strikers 1945", "600K (Default)", "800K"),
+             ("Tengai", "600K (Default)", "800K"))
+    for root, _, files in os.walk(os.path.join(assets, "psikyo", CORE)):
+        for name in files:
+            for game, low, high in bonus:
+                if name.startswith(game) and name.endswith(".json"):
+                    game_menu = json.loads(json.dumps(base_menu))
+                    for v in game_menu["interact"]["variables"]:
+                        if v["id"] == 29:   # Bonus Life
+                            v["options"] = [{"name": low, "value": 0},
+                                            {"name": high, "value": 1}]
+                    dest = os.path.join(presets, "Interact", os.path.relpath(root, assets))
+                    os.makedirs(dest, exist_ok=True)
+                    with open(os.path.join(dest, name), "w") as f:
+                        json.dump(game_menu, f, indent=4)
 
     data = open(rbf, "rb").read().translate(REV)
     open(os.path.join(sd, "Cores", CORE, "bitstream.rbf_r"), "wb").write(data)
