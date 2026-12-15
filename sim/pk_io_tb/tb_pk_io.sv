@@ -450,6 +450,22 @@ module tb_pk_io;
 		if (dip_eff === dip_sw) $display("PASS: Free Play off (.rom default restored)");
 		else begin $display("FAIL: Free Play off (.rom default restored): dip_eff == 0x%016h", dip_eff); errors = errors + 1; end
 
+		// ---- (f3) Bonus Life: interact 0xF0000054, DIP SW 2-7 On ----
+		@(negedge clk_74a);
+		bridge_addr = 32'hF000_0054; bridge_wr_data = 32'h0000_0001; bridge_wr = 1'b1;
+		@(negedge clk_74a);
+		bridge_wr = 1'b0;
+		repeat (6) @(posedge clk_sys);
+		if (dip_eff === {dip_sw[63:7], 1'b0, dip_sw[5:0]}) $display("PASS: Bonus Life high (only DIP bit 6 cleared)");
+		else begin $display("FAIL: Bonus Life high (only DIP bit 6 cleared): dip_eff == 0x%016h", dip_eff); errors = errors + 1; end
+		@(negedge clk_74a);
+		bridge_addr = 32'hF000_0054; bridge_wr_data = 32'h0000_0000; bridge_wr = 1'b1;
+		@(negedge clk_74a);
+		bridge_wr = 1'b0;
+		repeat (6) @(posedge clk_sys);
+		if (dip_eff === dip_sw) $display("PASS: Bonus Life default restored");
+		else begin $display("FAIL: Bonus Life default restored: dip_eff == 0x%016h", dip_eff); errors = errors + 1; end
+
 		// ---- (g) Debug Menu: hold Button 1 after reset, Service Mode only
 		cont1_key = 32'd0; cont2_key = 32'd0;
 		@(negedge clk_74a);

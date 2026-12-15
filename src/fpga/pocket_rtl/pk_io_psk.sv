@@ -99,6 +99,7 @@ module pk_io_psk #(
 	reg       freeplay_74  = 1'b0;   // Free Play Mode: 0 = off (.rom default), 1 = on
 
 	reg       rank_74      = 1'b0;   // Display Rank: 0 = off, 1 = on
+	reg       bonus_74     = 1'b0;   // Bonus Life: 0 = .rom default, 1 = higher score
 
 	// list values arrive in either byte order (bridge_endian_little)
 	wire [7:0] wv = bridge_wr_data[7:0] | bridge_wr_data[31:24];
@@ -133,6 +134,7 @@ module pk_io_psk #(
 				INTERACT_BASE + 32'h48: chrmode_74 <= wv[1:0];
 				INTERACT_BASE + 32'h4C: freeplay_74 <= wv[0];
 				INTERACT_BASE + 32'h50: rank_74 <= wv[0];
+				INTERACT_BASE + 32'h54: bonus_74 <= wv[0];
 				default: ;
 			endcase
 		end
@@ -144,6 +146,7 @@ module pk_io_psk #(
 	reg [2:0]  diff_s = 3'd0, lives_s = 3'd0;
 	reg [1:0]  demo_s = 2'd0, blood_s = 2'd0, handi_s = 2'd0;
 	reg        freeplay_s = 1'b0;
+	reg        bonus_s = 1'b0;
 	always @(posedge clk_sys) begin
 		rst_sync <= {rst_sync[1:0], reset_tog_74};
 		srv_sync <= {srv_sync[0], service_74};
@@ -153,6 +156,7 @@ module pk_io_psk #(
 		blood_s  <= blood_74;
 		handi_s  <= handi_74;
 		freeplay_s <= freeplay_74;
+		bonus_s  <= bonus_74;
 		audio_vol <= vol_74;
 		tate_mode <= tate_74;
 		pix_aspect <= pixasp_74;
@@ -333,6 +337,9 @@ module pk_io_psk #(
 	//    as the menu stays on Default.
 	//    Battle K-Road only: bit4 Blood Effects (On=1), bit5 Handicap Mode
 	//    (On=0).
+	//    Bonus Life (shoot'em-ups): bit6 = DIP SW 2-7, On = 0 selects 600K
+	//    (Gunbird, Samurai Aces) or 800K (Strikers 1945, Tengai). On Battle
+	//    K-Road this switch enables a debug DIP bank, so it is left alone.
 	//    Free Play Mode (all games): DIP SW 1 (byte 1, coinage) switches 1-8
 	//    all On = 0, as stated in the Psikyo operator's manuals.
 	// ---------------------------------------------------------------------
@@ -360,6 +367,7 @@ module pk_io_psk #(
 		if (lives_s != 3'd0) dip_eff[5:4] <= lives_code;
 		if (demo_s  != 2'd0) dip_eff[1]   <= (demo_s == 2'd1);  // Off = 1
 		if (freeplay_s)      dip_eff[15:8] <= 8'h00;            // SW1 all On
+		if (bonus_s && !battle_kroad) dip_eff[6] <= 1'b0;      // SW2-7 On
 		if (battle_kroad) begin
 			if (blood_s != 2'd0) dip_eff[4] <= (blood_s == 2'd2);  // On = 1
 			if (handi_s != 2'd0) dip_eff[5] <= (handi_s == 2'd1);  // Off = 1

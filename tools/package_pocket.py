@@ -58,9 +58,10 @@ def main():
         [{"id": i, "name": names[i], "key": keys[i]} for i in keys]
         + [m for m in pad["mappings"] if m["id"] >= 10])  # Start, Coin
     # It also gets its own Core Settings menu: no autofire or rotation (horizontal
-    # game), no Lives (its DIP bits 4-5 are Blood Effects and Handicap Mode).
+    # game), no Lives (its DIP bits 4-5 are Blood Effects and Handicap Mode), no Bonus
+    # Life (its DIP bit 6 selects a debug bank).
     menu = json.load(open(os.path.join(here, "deluxe", "interact.json")))
-    hidden = {3, 6, 20, 28}  # Lives, Screen Rotation, Autofire, Rank
+    hidden = {3, 6, 20, 28, 29}  # Lives, Rotation, Autofire, Rank, Bonus Life
     menu["interact"]["variables"] = [
         v for v in menu["interact"]["variables"] if v["id"] not in hidden]
     # Its own DIP switches, listed right after Difficulty (id 2).
