@@ -20,7 +20,8 @@ This fork aims to bring quality of life improvements to this core, especially fo
 **Folders :**
 - changed plateform's category to "Arcade Multi" since the core launches multiple games
 - re-organised Assets folder with _alternatives\ folder where extra versions .json are located
-- added support for Sengoku Ace (Japan, Set 1) sngkace.zip, Sengoku Ace (Japan, Set 2) sngkacea.zip and Samurai Aces (Korea) samuraiak.zip
+- added support for Sengoku Ace (Japan, Set 1) sngkace.rom, Sengoku Ace (Japan, Set 2) sngkacea.rom and Samurai Aces (Korea) samuraiak.rom. Use python3 tools/build_rom.py -all to generate .rom from the zip
+- added support for Strikers 1945 (Korea) s1945k.rom, Strikers 1945 (Japan, unprotected) s1945nj.rom and Strikers 1945 (World, unprotected) s1945n.rom. Use python3 tools/build_rom.py -all to generate .rom from the zip
 
 **Appearance :**
 - new icon conform to [`Analogue Pocket standards`](https://www.analogue.co/developer/docs/openfpga/packaging-a-core#graphical-asset-formats) (thanks to [`agg23 Image Processor`](https://github.com/agg23/Analogue-Pocket-Image-Process))
@@ -35,15 +36,16 @@ This fork aims to bring quality of life improvements to this core, especially fo
 **System :**
 - entering Analogue Menu now pauses game and music
 - re-arranged Core menu for maximum features and clarity
-- new Service Mode menu : Off (Default), Service Mode On and Debug Menu On. Set Service Mode to "Debug Menu On" and Reset Core to get the developers' test menu. The core holds P1 Button 1 for the first 4 seconds, which is how the games natively unlock it. Debug menus documented by [Kuze](https://www.arcade-projects.com/threads/psikyo-debug-mode-unlocks-gunbird-strikers-1945-tengai-samurai-aces-battle-k-road.22199/)
 - new Freeplay mode (DIP SW 1 [1]~[8] are ON, like documented on the operator's manual for each game), doesn't work for Strikers 1945 (Documented on MAME Forums)
+- new Bonus Life menu : 400k (Default) & 600k for Gunbird & Samurai Aces, 600k (Default) & 800k for Strikers 1945 & Tengai
+- new Service Mode menu : Off (Default), Service Mode On and Debug Menu On. Set Service Mode to "Debug Menu On" and Reset Core to get the developers' test menu. The core holds P1 Button 1 for the first 4 seconds, which is how the games natively unlock it. Debug menus documented by [Kuze](https://www.arcade-projects.com/threads/psikyo-debug-mode-unlocks-gunbird-strikers-1945-tengai-samurai-aces-battle-k-road.22199/)
+
 
 ## To do
 
 68k platform :
 - make BGM text appear from Right
 - implement Rank system memory reading for Tengai (most complex of the 4 games)
-- implement Life Extend option (400k* 600k for Gunbird & Samurai Aces, 600k* 800k for Strikers 1945 & Tengai)
 - implement Pink Bullets Cheat (radio box)
 - implement Movement Boost Cheat (slider x1 x1,1 x1,2 x1,3 x1,4 x1,5 x1,6 x1,7 x1,8 x1,9 x2)
 - implement Bullets Slowdown Cheat (slider x1 x0,9 x0,8 x0,7 x0,6 x0,5 x0,4 x0,3)
